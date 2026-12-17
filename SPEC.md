@@ -91,3 +91,16 @@ Insertion semantics (Q9), masking semantics (Q10), influence checkpoint (Q11): t
     Model-only checkpoints are also saved at steps 1, 2, 4, ... 512 for the
     public comparison. Training continues to 3,000 only on the owner's say-so.
   - Gate A criteria and thresholds are unchanged.
+- 2026-12-18 — Held-out-loss bands for Pythia-14M (E1a), written before the E1b
+  launch; no intervention result seen: yes (true: no intervention has been run,
+  so none has been seen). Mean next-token cross-entropy on the held-out slice
+  (records 7,168,000 to 7,169,023), fp32 on MPS, ten public runs, sample SD:
+
+  | Step | Mean | SD | A1 band [min - SD, max + SD] |
+  |---:|---:|---:|---|
+  | 1000 | 5.1123 | 0.0239 | 5.0685 to 5.1972 |
+  | 2000 | 4.0799 | 0.0267 | 4.0313 to 4.1721 |
+
+  A1 uses the unrounded values in `results/heldout/bands.json`. This replaces the
+  statement above that the held-out-loss bands were unavailable. The criteria
+  are unchanged.

@@ -133,9 +133,9 @@ All-head measurements and per-run summaries are in `results/e1a/pythia-14m/`.
 Best-head indices are not stable across 14M seeds. At step 2000 the ten
 induction runs selected seven distinct heads and the previous-token runs
 selected six. This supports the hypothesis that a retrain can assign these
-roles to different head indices. It does not evaluate held-out loss: the fixed,
-verifiable Pile validation slice required by SPEC E1a is not available locally,
-so no unrelated loss dataset was substituted.
+roles to different head indices. Held-out loss was not evaluated in that run
+because the Pile validation slice was not available; it was measured later on a
+different fixed slice (see "E1a: held-out loss" below).
 
 ## E1a: PolyPythia 31M public-seed reference band (17 Dec 2026)
 
@@ -176,6 +176,26 @@ data are in `results/e1a/pythia-70m/`; held-out loss is still unavailable.
 At step 1000, induction selected nine distinct best heads and previous-token
 selected seven; both selected seven at step 2000. The all-head data are in
 `results/e1a/pythia-160m/`. Held-out loss remains unavailable.
+
+## E1a: held-out loss on the fixed slice, Pythia-14M (18 Dec 2026)
+
+Mean next-token cross-entropy on records 7,168,000 to 7,169,023 of the official
+stream (SPEC amendments of 17 and 18 Dec), fp32 on MPS, batch of one.
+Run `lossbands-20261217T181533Z`, config `configs/heldout_scoring.yaml`, data in
+`results/heldout/`.
+
+| Step | Ten-run mean | SD | min--max | `pythia-14m` | Other nine, min--max |
+|---:|---:|---:|---:|---:|---:|
+| 1000 | 5.1123 | 0.0239 | 5.0924--5.1732 | 5.1732 | 5.0924--5.1284 |
+| 2000 | 4.0799 | 0.0267 | 4.0580--4.1454 | 4.1454 | 4.0580--4.0955 |
+
+The original `pythia-14m`, whose setup E1b follows, has the highest loss of the
+ten at both steps. It lies 6.0 (step 1000) and 5.1 (step 2000) of the other
+nine runs' SDs above their mean. The cause is not known. It matters for Gate A1:
+a retrain that reproduces `pythia-14m` exactly would sit 0.024 and 0.027 below
+the upper edge of the band.
+
+Only 14M has been scored; the 31M, 70M and 160M loss bands are still missing.
 
 ## Commit hashes
 

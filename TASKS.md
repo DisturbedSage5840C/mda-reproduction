@@ -18,7 +18,8 @@ The planner owns the plan; the implementer ticks what is in the repository.
 ## E1
 
 - [x] (Build) E1a public-seed head-score bands (results/e1a/)
-- [ ] (Build) E1a held-out-loss bands on the fixed slice
+- [x] (Build) E1a held-out-loss bands on the fixed slice, 14M (results/heldout/)
+- [ ] (Build) E1a held-out-loss bands on the fixed slice, 31M, 70M and 160M
 - [ ] (Build) E1b training code and tests (MPS)
 - [ ] (Build) E1b data staging on the external SSD (from 2026-12-20)
 - [ ] (Build) E1b 50-step run, then report to the owner
