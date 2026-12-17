@@ -1,0 +1,14 @@
+# E0 on public Pythia-31M: a reduced step set (noise floor, window, later).
+model_name: pythia-31m
+steps: [0, 256, 512, 1000, 2000, 5000, 143000]
+seed: 1234
+device: cpu
+prepend_bos: true
+# roadmap 6.1: 100 sequences, 2 repeats, block length 8-20
+n_sequences: 100
+min_len: 8
+max_len: 20
+# random ids, excluding <|endoftext|> (0) and the padded ids above the tokenizer size
+vocab_low: 1
+vocab_high: 50277
+output_dir: results/e0/pythia-31m
