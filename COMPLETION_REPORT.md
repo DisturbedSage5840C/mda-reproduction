@@ -61,8 +61,8 @@ storage for the roughly 561-GiB official standard Pile corpus.
 
 The selected laptop plan stages only the official first 30-GB data shard plus
 the 1.76-GB index, then trains the official first 3,000 ordered steps with MPS.
-A synthetic MPS benchmark projects about 10.3 compute-days for those 3,000
-steps with microbatch 1 and exact global-batch accumulation.
+A synthetic MPS fp16-autocast benchmark projects about 9.25 compute-days for
+those 3,000 steps with microbatch 1 and exact global-batch accumulation.
 
 ## Next work
 

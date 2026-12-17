@@ -64,14 +64,38 @@ one is necessary. Do not make a duplicate merged 602-GB dataset.
 ## Measured feasibility
 
 On this M4 / 16-GB machine, a 14M GPT-NeoX microbatch of one 2,049-token record
-took about 0.290 seconds for forward pass, backward pass, and Adam update on
-MPS. At 1,024 accumulation passes per official global step, the projection is:
+took about 0.260 seconds for forward pass and backward pass under MPS fp16
+autocast, with fp32 parameters/Adam states and dynamic loss scaling. This mirrors
+the official fp16-with-dynamic-scaling policy and is more stable than storing
+the model parameters directly in fp16. At 1,024 accumulation passes per official
+global step, the projection is:
 
-- about 297 seconds per optimizer step;
-- about 10.3 compute-days for 3,000 steps;
+- about 266 seconds per optimizer step;
+- about 9.25 compute-days for 3,000 steps;
 - plus checkpointing, E1 scoring, external-SSD I/O, and any thermal throttling.
 
 The 50-step test is mandatory before committing to the full run.
+
+## Safe speed improvements
+
+These do not change the official token order, architecture, global batch,
+optimizer schedule, or evaluation protocol:
+
+1. Use MPS fp16 autocast with dynamic loss scaling and fp32 optimizer state.
+   This is selected: it is closer to the published fp16 recipe and reduced the
+   local projection to about 9.25 compute-days.
+2. Memory-map the official source shard directly from the external SSD. Do not
+   copy, retokenize, decompress, or dynamically shuffle records during training.
+3. Keep the laptop on mains power, prevent sleep, and maintain sustained cooling.
+   These improve wall-clock consistency without changing the experiment.
+4. Test microbatch 2 during the mandatory 50-step run. If it remains stable for
+   the full test and preserves the same 1,024-sequence global batch through 512
+   accumulation passes, it is scientifically acceptable and may be faster. The
+   preliminary larger-microbatch test was not reliable on this 16-GB machine,
+   so microbatch 1 remains the safe default.
+5. Treat compilation or kernel-selection changes as optional only after a
+   fixed-input loss/gradient regression check. Do not use them if they introduce
+   instability or a material numerical difference.
 
 ## Unavoidable differences from the original paper setup
 

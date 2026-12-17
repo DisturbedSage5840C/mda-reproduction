@@ -89,12 +89,14 @@ Python/NumPy/Torch RNG, and MPS-relevant run metadata for resumability.
 ## Measured laptop feasibility
 
 On this Apple M4 / 16-GB system, PyTorch 2.14.1 MPS ran a synthetic
-microbatch-1 forward/backward/Adam update of the exact 14M HF GPT-NeoX
-architecture in 0.290 seconds (mean of three timed updates, after warmup).
-At 1,024 accumulation passes this projects to 296.7 seconds per global step and
-10.3 compute-days for 3,000 steps, excluding data I/O, checkpointing, scoring,
+microbatch-1 forward/backward update of the exact 14M HF GPT-NeoX architecture
+in 0.260 seconds under fp16 autocast with fp32 parameters and Adam states plus
+dynamic loss scaling (mean of four accumulated microbatches, after warmup).
+This is selected because the official recipe also uses fp16 dynamic loss scaling.
+At 1,024 accumulation passes this projects to 266.4 seconds per global step and
+9.25 compute-days for 3,000 steps, excluding data I/O, checkpointing, scoring,
 and thermal throttling. A larger-microbatch trial did not finish reliably, so it
-is not part of the selected plan.
+is not part of the selected plan unless it passes the 50-step stability gate.
 
 The mandatory 50-step timing run consumes only 0.195 GiB of token payload. Its
 measured duration, maximum memory, temperature/throttling behaviour, and loss
