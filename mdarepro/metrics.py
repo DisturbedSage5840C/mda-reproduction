@@ -14,7 +14,8 @@ def induction_scores(pattern, base_len, offset):
     if pattern.shape[-1] != seq_len or pattern.shape[-2] != seq_len:
         raise ValueError(f"pattern is {tuple(pattern.shape[-2:])}, expected {seq_len} "
                          f"(offset={offset}, base_len={base_len})")
-    dest = torch.arange(offset + base_len, seq_len, device=pattern.device)
+    # Appendix C: the last query of block 2 is left out, its target is not in block 1.
+    dest = torch.arange(offset + base_len, seq_len - 1, device=pattern.device)
     return pattern[..., dest, dest - base_len + 1].mean(dim=-1)
 
 
