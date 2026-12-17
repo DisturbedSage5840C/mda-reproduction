@@ -1,0 +1,85 @@
+# Results
+
+Numbers are recorded by the implementer. Verdicts are left to the planner.
+
+## E0: head scores of the public Pythia checkpoints
+
+Question: do the heads named in the paper (Tables 4 and 5) stand out?
+
+Setup: 100 sequences of repeated random tokens, block length 8-20, BOS
+prepended, seed 1234 unless the run name says otherwise. Induction score as in
+Appendix C. Full per-head scores and plots are in results/e0/, and
+notebooks/e0.ipynb shows them.
+
+Runs behind the table (all from a clean tree):
+
+| Run | Run id | Commit |
+|-----|--------|--------|
+| pythia-14m | e0-20261217T121502Z | 4b15f8b |
+| pythia-14m-seed4321 | e0-20261217T121753Z | 4b74e0d |
+| pythia-14m-late | e0-20261217T121801Z | 4b74e0d |
+| pythia-31m | e0-20261217T121827Z | 4b74e0d |
+| pythia-70m | e0-20261217T121635Z | 4b74e0d |
+| pythia-160m | e0-20261217T121703Z | 4b74e0d |
+
+The E0 code is the same at both commits.
+
+Other rows in the run table are superseded and kept: the first seven used the
+earlier induction average (DISCREPANCIES.md D4), and three marked `-dirty`
+(seed4321, late, 31m at 12:15-12:16) were started with uncommitted edits in the
+tree. Their clean reruns produced byte-identical CSVs. One 70M run that was
+stopped by hand has no row.
+
+Regenerate the table with `.venv/bin/python scripts/summarize_e0.py`. It shows
+the paper's head, its rank among all heads, and the top head (steps from 1000).
+
+| Run | Metric | Step | Paper head | Score | Rank | Top head | Top score |
+|---|---|---|---|---|---|---|---|
+| pythia-14m | induction | 1000 | L3H3 | 0.06 | 6 of 24 | L5H2 | 0.07 |
+| pythia-14m | induction | 2000 | L3H3 | 0.62 | 1 of 24 | L3H3 | 0.62 |
+| pythia-14m | prev_token | 1000 | L2H2 | 0.28 | 1 of 24 | L2H2 | 0.28 |
+| pythia-14m | prev_token | 2000 | L2H2 | 0.71 | 1 of 24 | L2H2 | 0.71 |
+| pythia-14m-late | induction | 1000 | L3H3 | 0.06 | 6 of 24 | L5H2 | 0.07 |
+| pythia-14m-late | induction | 2000 | L3H3 | 0.62 | 1 of 24 | L3H3 | 0.62 |
+| pythia-14m-late | induction | 3000 | L3H3 | 0.73 | 1 of 24 | L3H3 | 0.73 |
+| pythia-14m-late | induction | 4000 | L3H3 | 0.80 | 1 of 24 | L3H3 | 0.80 |
+| pythia-14m-late | induction | 5000 | L3H3 | 0.78 | 1 of 24 | L3H3 | 0.78 |
+| pythia-14m-late | induction | 10000 | L3H3 | 0.79 | 1 of 24 | L3H3 | 0.79 |
+| pythia-14m-late | induction | 20000 | L3H3 | 0.81 | 1 of 24 | L3H3 | 0.81 |
+| pythia-14m-late | induction | 50000 | L3H3 | 0.86 | 2 of 24 | L3H1 | 0.87 |
+| pythia-14m-late | induction | 143000 | L3H3 | 0.81 | 2 of 24 | L3H1 | 0.86 |
+| pythia-14m-late | prev_token | 1000 | L2H2 | 0.28 | 1 of 24 | L2H2 | 0.28 |
+| pythia-14m-late | prev_token | 2000 | L2H2 | 0.71 | 1 of 24 | L2H2 | 0.71 |
+| pythia-14m-late | prev_token | 3000 | L2H2 | 0.74 | 1 of 24 | L2H2 | 0.74 |
+| pythia-14m-late | prev_token | 4000 | L2H2 | 0.78 | 1 of 24 | L2H2 | 0.78 |
+| pythia-14m-late | prev_token | 5000 | L2H2 | 0.80 | 1 of 24 | L2H2 | 0.80 |
+| pythia-14m-late | prev_token | 10000 | L2H2 | 0.90 | 1 of 24 | L2H2 | 0.90 |
+| pythia-14m-late | prev_token | 20000 | L2H2 | 0.92 | 1 of 24 | L2H2 | 0.92 |
+| pythia-14m-late | prev_token | 50000 | L2H2 | 0.93 | 1 of 24 | L2H2 | 0.93 |
+| pythia-14m-late | prev_token | 143000 | L2H2 | 0.91 | 1 of 24 | L2H2 | 0.91 |
+| pythia-14m-seed4321 | induction | 2000 | L3H3 | 0.61 | 2 of 24 | L3H1 | 0.62 |
+| pythia-14m-seed4321 | prev_token | 2000 | L2H2 | 0.71 | 1 of 24 | L2H2 | 0.71 |
+| pythia-31m | induction | 1000 | L4H3 | 0.07 | 11 of 48 | L4H1 | 0.33 |
+| pythia-31m | induction | 2000 | L4H3 | 0.03 | 31 of 48 | L4H1 | 0.75 |
+| pythia-31m | induction | 5000 | L4H3 | 0.01 | 38 of 48 | L4H1 | 0.82 |
+| pythia-31m | induction | 143000 | L4H3 | 0.01 | 35 of 48 | L4H1 | 0.75 |
+| pythia-31m | prev_token | 1000 | L3H0 | 0.56 | 1 of 48 | L3H0 | 0.56 |
+| pythia-31m | prev_token | 2000 | L3H0 | 0.94 | 1 of 48 | L3H0 | 0.94 |
+| pythia-31m | prev_token | 5000 | L3H0 | 0.95 | 1 of 48 | L3H0 | 0.95 |
+| pythia-31m | prev_token | 143000 | L3H0 | 0.90 | 1 of 48 | L3H0 | 0.90 |
+| pythia-70m | induction | 1000 | L4H3 | 0.09 | 9 of 48 | L3H6 | 0.76 |
+| pythia-70m | induction | 2000 | L4H3 | 0.05 | 15 of 48 | L3H6 | 0.87 |
+| pythia-70m | induction | 5000 | L4H3 | 0.05 | 14 of 48 | L3H6 | 0.90 |
+| pythia-70m | induction | 143000 | L4H3 | 0.08 | 12 of 48 | L3H6 | 0.86 |
+| pythia-70m | prev_token | 1000 | L3H3 | 0.06 | 44 of 48 | L2H1 | 0.95 |
+| pythia-70m | prev_token | 2000 | L3H3 | 0.09 | 27 of 48 | L2H1 | 0.93 |
+| pythia-70m | prev_token | 5000 | L3H3 | 0.08 | 30 of 48 | L2H1 | 0.95 |
+| pythia-70m | prev_token | 143000 | L3H3 | 0.05 | 36 of 48 | L2H1 | 0.90 |
+| pythia-160m | induction | 1000 | L5H10 | 0.25 | 8 of 144 | L4H6 | 0.82 |
+| pythia-160m | induction | 2000 | L5H10 | 0.24 | 7 of 144 | L4H6 | 0.91 |
+| pythia-160m | induction | 5000 | L5H10 | 0.23 | 11 of 144 | L4H6 | 0.94 |
+| pythia-160m | induction | 143000 | L5H10 | 0.19 | 25 of 144 | L4H6 | 0.95 |
+| pythia-160m | prev_token | 1000 | L4H10 | 0.04 | 144 of 144 | L3H2 | 0.94 |
+| pythia-160m | prev_token | 2000 | L4H10 | 0.04 | 142 of 144 | L3H2 | 0.96 |
+| pythia-160m | prev_token | 5000 | L4H10 | 0.04 | 142 of 144 | L3H2 | 0.97 |
+| pythia-160m | prev_token | 143000 | L4H10 | 0.04 | 136 of 144 | L3H2 | 0.95 |
