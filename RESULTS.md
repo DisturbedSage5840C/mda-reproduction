@@ -84,6 +84,19 @@ the paper's head, its rank among all heads, and the top head (steps from 1000).
 | pythia-160m | prev_token | 5000 | L4H10 | 0.04 | 142 of 144 | L3H2 | 0.97 |
 | pythia-160m | prev_token | 143000 | L4H10 | 0.04 | 136 of 144 | L3H2 | 0.95 |
 
+## E0 robustness: Pythia-14M, step 2000
+
+A separate run of 1,000 repeated-random sequences (seed 1234) saves all
+per-sequence per-head values in `results/e0/pythia-14m-robustness1000/
+per_sequence_scores.npz`. The score CSV reports 10,000-resample percentile
+95% bootstrap intervals for every head and both metrics.
+
+For induction, L3H3 was 0.6136 (95% CI [0.6057, 0.6215]) and L3H1 was 0.6216
+(95% CI [0.6160, 0.6272]). Their paired per-sequence difference, L3H3 minus
+L3H1, was -0.0080 (95% CI [-0.0134, -0.0027]); the heads are distinguishable
+by this paired bootstrap, with L3H1 higher. Individual intervals overlap, so
+that conclusion relies on the paired comparison rather than non-overlap.
+
 ## Commit hashes
 
 The history was rewritten once before publication (author address, local paths and
