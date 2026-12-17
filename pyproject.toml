@@ -1,0 +1,5 @@
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+markers = ["network: downloads public model checkpoints"]
+addopts = "-m 'not network'"

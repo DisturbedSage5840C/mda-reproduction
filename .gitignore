@@ -1,0 +1,17 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.coverage
+.DS_Store
+.remember/
+.superpowers/
+# the roadmap is a private planning document; not published with the code
+*.pdf
+# large artefacts: kept on disk, never deleted without the owner's approval
+data/
+checkpoints/
+*.pt
+*.bin
+*.safetensors
+*.npy
