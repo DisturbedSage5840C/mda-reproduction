@@ -1,0 +1,21 @@
+model,seed,step,held_out_loss,held_out_loss_status,best_induction_layer,best_induction_head,best_induction,best_prev_token_layer,best_prev_token_head,best_prev_token,paper_induction,paper_induction_rank,paper_prev_token,paper_prev_token_rank
+EleutherAI/pythia-14m,0,1000,,unavailable: fixed Pile validation slice not present,5,2,0.06845156619418412,2,2,0.2833206013441086,0.06206579312030226,7,0.2833206013441086,1
+EleutherAI/pythia-14m,0,2000,,unavailable: fixed Pile validation slice not present,3,1,0.6216184042394162,2,2,0.699267248570919,0.6135997325778008,2,0.699267248570919,1
+EleutherAI/pythia-14m-seed1,1,1000,,unavailable: fixed Pile validation slice not present,4,2,0.06991511288844049,2,0,0.24993142721056938,0.06345287919882685,4,0.1666001195460558,2
+EleutherAI/pythia-14m-seed1,1,2000,,unavailable: fixed Pile validation slice not present,4,2,0.6714207263290882,2,0,0.7099037474393844,0.09192006252519787,8,0.2538380441814661,2
+EleutherAI/pythia-14m-seed2,2,1000,,unavailable: fixed Pile validation slice not present,3,1,0.0656828709403053,2,0,0.21053794203698636,0.042505142414011064,15,0.14756268820911647,6
+EleutherAI/pythia-14m-seed2,2,2000,,unavailable: fixed Pile validation slice not present,4,3,0.5914071961045265,2,0,0.7662643437385559,0.028163357818033547,18,0.18056967345625163,4
+EleutherAI/pythia-14m-seed3,3,1000,,unavailable: fixed Pile validation slice not present,4,3,0.06798315271548927,3,3,0.27735960035026075,0.009774893123079892,24,0.09808658897131682,18
+EleutherAI/pythia-14m-seed3,3,2000,,unavailable: fixed Pile validation slice not present,4,3,0.6397361718416213,3,1,0.7284427535533905,0.0025271391728689794,23,0.13741368094831705,7
+EleutherAI/pythia-14m-seed4,4,1000,,unavailable: fixed Pile validation slice not present,4,3,0.0654581870827824,1,2,0.2684403782188892,0.03996519959531725,15,0.08485274347290396,20
+EleutherAI/pythia-14m-seed4,4,2000,,unavailable: fixed Pile validation slice not present,5,3,0.5615901584029198,3,3,0.7275439066886902,0.0037992552978585534,23,0.11356346073001623,7
+EleutherAI/pythia-14m-seed5,5,1000,,unavailable: fixed Pile validation slice not present,4,0,0.0673639597054571,2,3,0.2766987286955118,0.019768525587394833,22,0.26361316169798377,2
+EleutherAI/pythia-14m-seed5,5,2000,,unavailable: fixed Pile validation slice not present,3,2,0.7941213431358337,2,2,0.815181675195694,0.028379511884530074,19,0.815181675195694,1
+EleutherAI/pythia-14m-seed6,6,1000,,unavailable: fixed Pile validation slice not present,2,2,0.06445851402357221,3,1,0.2674307295233011,0.05796101411432028,6,0.1020004302598536,14
+EleutherAI/pythia-14m-seed6,6,2000,,unavailable: fixed Pile validation slice not present,4,2,0.6727682756483555,3,1,0.8004333395957947,0.054323186429217456,9,0.10244743281975388,13
+EleutherAI/pythia-14m-seed7,7,1000,,unavailable: fixed Pile validation slice not present,4,3,0.06928100146912039,2,1,0.2601909446120262,0.020122931261954365,22,0.12080480641871691,3
+EleutherAI/pythia-14m-seed7,7,2000,,unavailable: fixed Pile validation slice not present,3,1,0.6818038046061993,2,1,0.7738096521496772,0.026779842522519175,20,0.19925186122953892,3
+EleutherAI/pythia-14m-seed8,8,1000,,unavailable: fixed Pile validation slice not present,5,3,0.06884198047593236,3,0,0.29166243064403535,0.05291440786141902,8,0.1449290230497718,3
+EleutherAI/pythia-14m-seed8,8,2000,,unavailable: fixed Pile validation slice not present,4,1,0.665215805888176,3,0,0.7922722778916359,0.036800131608033554,18,0.2475724961310625,3
+EleutherAI/pythia-14m-seed9,9,1000,,unavailable: fixed Pile validation slice not present,5,3,0.06442691711243242,2,0,0.23736225041747094,0.06421974865347146,2,0.0991588882356882,21
+EleutherAI/pythia-14m-seed9,9,2000,,unavailable: fixed Pile validation slice not present,3,3,0.7527856846451759,2,0,0.7680960967540741,0.7527856846451759,1,0.09853495332971215,15

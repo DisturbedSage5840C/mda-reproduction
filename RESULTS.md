@@ -115,6 +115,28 @@ What would change this verdict: E1a (PolyPythia seeds) shows whether head indice
 
 Not claimed: that the paper's 31M-160M head indices are wrong; that the paper's models were not retrained.
 
+## E1a: PolyPythia 14M public-seed reference band (17 Dec 2026)
+
+Ten public runs were measured: the original Pythia-14M (seed 0) and the nine
+PolyPythia seed variants, at steps 1000 and 2000. Induction used the Appendix-C
+repeated-token sampler; previous-token used independent random-token sequences.
+Each metric used 1,000 sequences and 10,000 sequence-bootstrap resamples.
+All-head measurements and per-run summaries are in `results/e1a/pythia-14m/`.
+
+| Step | Metric | Best-head mean | SD | Min--max | Paper-head best fraction |
+|---|---|---:|---:|---:|---:|
+| 1000 | induction | 0.0672 | 0.0020 | 0.0644--0.0699 | L3H3: 0/10 |
+| 1000 | previous-token | 0.2623 | 0.0242 | 0.2105--0.2917 | L2H2: 1/10 |
+| 2000 | induction | 0.6652 | 0.0694 | 0.5616--0.7941 | L3H3: 1/10 |
+| 2000 | previous-token | 0.7581 | 0.0398 | 0.6993--0.8152 | L2H2: 2/10 |
+
+Best-head indices are not stable across 14M seeds. At step 2000 the ten
+induction runs selected seven distinct heads and the previous-token runs
+selected six. This supports the hypothesis that a retrain can assign these
+roles to different head indices. It does not evaluate held-out loss: the fixed,
+verifiable Pile validation slice required by SPEC E1a is not available locally,
+so no unrelated loss dataset was substituted.
+
 ## Commit hashes
 
 The history was rewritten once before publication (author address, local paths and
