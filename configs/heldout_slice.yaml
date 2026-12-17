@@ -1,0 +1,12 @@
+# Held-out slice for Gate A1: the 1,024 records that make up batch 7,000 of the
+# official stream. No run of ours trains past step 3,000, so none of it is seen.
+dataset_url: https://huggingface.co/datasets/EleutherAI/pile-standard-pythia-preshuffled/resolve/main
+idx_file: document.idx
+shard_file: document-00000-of-00020.bin
+shard_bytes: 30000000000
+first_record: 7168000
+n_records: 1024
+record_len: 2049
+seed: 1234
+data_path: data/heldout/records_7168000_7169023.bin
+record_path: results/heldout/slice.json
