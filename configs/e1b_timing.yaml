@@ -1,0 +1,30 @@
+# E1b, 50-step run: timing, memory, heat, and the early comparison with the public weights.
+# Same settings as e1b_train.yaml apart from end_step and min_free_gb.
+model_name: EleutherAI/pythia-14m
+model_revision: step0
+seed: 1234
+device: mps
+autocast: fp16
+batch_size: 1024
+micro_batch_size: 1
+record_len: 2049
+learning_rate: 0.001
+min_learning_rate: 0.0001
+warmup_steps: 1430
+total_steps: 143000  # schedule horizon, not the length of this run
+beta1: 0.9
+beta2: 0.95
+eps: 1.0e-8
+weight_decay: 0.1
+clip_norm: 1.0
+end_step: 50
+model_every: 50
+early_model_steps: [1, 2, 4, 8, 16, 32, 64, 128, 256, 512]
+full_every: 25
+min_free_gb: 100
+# Paths below are relative to --ssd-root.
+data_dir: data/pythia-standard
+idx_file: document.idx
+shard_file: document-00000-of-00020.bin
+checkpoint_dir: checkpoints/e1b-14m-mps
+log_dir: logs/e1b-14m-mps
