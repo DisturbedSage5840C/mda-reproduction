@@ -97,6 +97,24 @@ L3H1, was -0.0080 (95% CI [-0.0134, -0.0027]); the heads are distinguishable
 by this paired bootstrap, with L3H1 higher. Individual intervals overlap, so
 that conclusion relies on the paired comparison rather than non-overlap.
 
+## E0 verdict (17 Dec 2026)
+
+**Outcome: inconclusive beyond 14M. Not a failure of the pipeline, not a confirmation of the paper's head indices.**
+
+What was tested: public Pythia checkpoints at step 2000, 100 repeated-random-token sequences (App. C sampler, BOS prepended), all heads.
+
+What the paper says about its models (App. E.1): the 14M/31M/70M/160M models were trained from scratch with denser checkpoints. The public checkpoints are therefore not the paper's models, and head indices can differ.
+
+Findings:
+- 14M: induction L3H3 (0.625) and previous-token L2H2 match the paper (Tables 4 and 5). L3H1 is marginally higher: on 1,000 sequences L3H3 minus L3H1 = -0.0080, paired 95% CI [-0.0134, -0.0027]. That is distinguishable from zero but tiny, and it covers probe-sequence sampling only, not model seed. The paper's own Fig 7 shows L3H1, L3H3 and L3H0 as its three induction heads, so a near-tie is not a surprise.
+- 31M: previous-token L3H0 matches. Most other paper heads at 31M, 70M and 160M do not show the behaviour on the public models.
+- Structure: in the paper the induction layer is always the previous-token layer +1. On the public 70M and 160M models that pair sits one layer lower. This is a hypothesis about layout, not a tested explanation.
+- Level: public 14M L3H3 = 0.625 at step 2000, while the paper's 14M baseline is 0.432 (Table 2) and Fig 12 tops out near 0.5. Unexplained (D5).
+
+What would change this verdict: E1a (PolyPythia seeds) shows whether head indices vary by seed; E1b (own retrain) gives the paper-like checkpoints.
+
+Not claimed: that the paper's 31M-160M head indices are wrong; that the paper's models were not retrained.
+
 ## Commit hashes
 
 The history was rewritten once before publication (author address, local paths and

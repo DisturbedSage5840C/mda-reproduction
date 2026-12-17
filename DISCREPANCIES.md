@@ -7,8 +7,6 @@ Head indices are 0-based. Run ids refer to runs/run_table.csv.
 | ID | Where | Paper says | We found or did | Likely cause | Evidence (run ids) | Status |
 |----|-------|------------|-----------------|--------------|--------------------|--------|
 | D1 | Released repo, `libs/transformer_lens` | n/a | `factories/` and `components/mlps/` have no `__init__.py`, so a non-editable install cannot be imported | `find_packages()` skips them | PATCHES.md P1 | patched at install time |
-| D2 | 14M induction head (Table 4) | L3H3 | L3H3 and L3H1 are level. Step 2000, seed 4321: L3H1 0.62, L3H3 0.61. Steps 50000 and 143000: L3H1 first (0.87, 0.86), L3H3 second (0.86, 0.81). L3H3 is first at the other steps from 2000 to 20000 with seed 1234 | unknown | e0-20261217T121753Z, e0-20261217T121801Z | open (Q7) |
-| D3 | 31M, 70M, 160M target heads (Tables 4, 5) | induction L4H3, L4H3, L5H10; previous-token L3H0, L3H3, L4H10 | Only 31M L3H0 matches. At step 2000 the other five paper heads score low on their metric: 31M L4H3 0.03 (top L4H1 0.75); 70M L4H3 0.05 (top L3H6 0.87); 160M L5H10 0.24 (top L4H6 0.91); 70M L3H3 0.09 (top L2H1 0.93); 160M L4H10 0.04 (top L3H2 0.96). 160M L4H10 scores 0.79 on induction | hypothesis: the paper's indices come from the authors' own retrained models (App. E.1), where other heads took these roles | e0-20261217T121827Z, e0-20261217T121635Z, e0-20261217T121703Z | open (Q15) |
 | D4 | Induction score formula | Appendix C: mean over i = 1..L-1 (the roadmap cites Appendix D) | E0 first averaged over all L positions of the second block. Corrected in commit 42e48f1. Induction scores moved by at most 0.022; previous-token scores did not change | our error | old: results at commit e79973a; new: run ids in RESULTS.md | fixed |
 
 Note on D3: an independent check with Hugging Face `GPTNeoXForCausalLM` (eager
@@ -16,3 +14,28 @@ attention, same sequences, metric code at commit cb82aa6) gave the same top
 three heads on both metrics, with the same scores to two decimals, for 31M, 70M
 and 160M at step 2000. So D3 is not an indexing or TransformerLens error. That
 check was run by hand and is not in the run table.
+
+### D2: 14M induction target L3H3 vs L3H1: status CLOSED (measured)
+On 1,000 sequences (public pythia-14m, step 2000, seed 1234): L3H3 minus L3H1 = -0.0080, paired bootstrap 95% CI [-0.0134, -0.0027]. L3H1 is higher and the difference is distinguishable from zero on this probe set, but it is tiny (under 0.01 on a score near 0.62). The interval covers probe-sequence sampling only, not model seed. The paper's Fig 7 also lists L3H1, L3H3 and L3H0 as induction heads, with L3H1 scoring highest on L3H3's own top samples. Decision (Q7): keep L3H3 as the target (the paper names it), record L3H1 and L3H0, use best-of-all-heads for timing. Under the Q15 argmax rule, our own baseline may pick L3H1, in which case E2 runs both.
+
+### D3: paper's 31M/70M/160M heads absent on public checkpoints: status EXPLAINED BY THE PAPER, not yet tested
+App. E.1 states the paper's models were trained from scratch, so public Pythia checkpoints need not share its head indices. Still to test: E1a (do head indices vary across the 10 public seeds?) and E1b (our own retrain). Close when E1a is in. If indices are stable across public seeds, reopen with a new hypothesis.
+
+### D5 (new): level gap at 14M: status OPEN
+Public pythia-14m L3H3 = 0.625 at step 2000; paper Table 2 baseline 0.432 ("at the conclusion of the training interval", step not stated), Fig 12 maximum near 0.5. Candidates (untested): retrain differs, BOS or token-range differences in the probe, different step. Test: E1a, E1b, and the no-BOS variant.
+
+### D6 (new): emergence formula not stated: status OPEN
+App. C gives prose only (~0.1 floor, 0.4-0.5 plateau). We use t_10 and t_40 (SPEC E1) and label them ours.
+
+### D8 (new): the released probe is not the paper's probe: status CONFIRMED by reading the code (not yet run)
+Paper (A.3): f_ind = direct logit contribution of the head, <r_t, W_U[:, y_t]>, with y_t = x_{rho(t)+1}, rho(t) = latest r<t with x_r = x_t.
+Released code (probes/copy_target.py, `_compute_loss`): runs the whole model and sums log-probabilities of the copy targets, `log_probs[t-1, target]`, then differentiates that with respect to the target head's weights. That is a through-the-network log-probability objective, not a direct head-to-unembedding contribution. The two are related but not the same function, so their top-K lists can differ.
+Also: the synthetic probe is a prefix of length seq_len/2 (32 tokens at the shipped setting) repeated once, i.e. R=2, with token ids drawn from the full padded vocabulary `d_vocab`; the paper's A.3 text says the block is "repeated across the context".
+
+### D9 (new): all shipped configs use the off-by-one indexing mode: status CONFIRMED by reading the code (not yet run)
+`induction_match: "previous"` takes the key token at position t-1 (the token at the query position whose logits are scored at t-1) and looks only at positions before it: this is the paper's rho(t) rule.
+`induction_match: "current"` takes the key at position t (the token being predicted) and scores the successor of its earlier occurrence at logit position t-1. In a repeated sequence p p, at t = h + j the target becomes p_{j+1}, but the logits at t-1 should predict p_j. So "current" asks each position to predict one token further ahead than induction does.
+Both config/base.yaml and config/copy_target.yaml set `induction_match: "current"`. So either the authors' reported results used a different setting than their released configs, or their induction attribution used the skip-ahead objective. We cannot tell which.
+
+### D7 (new): paper-internal oddities: status OPEN, ask author
+(a) 14M induction EK-FAC window starts at 1000, all others at 0, which does not match the App. C window definition. (b) 160M induction top-K 100,000 is 12.2% of 819,200 samples, above the "<=10%" claim; masking uses 80,000. (c) 160M previous-token masking count 10,000 (1.4%) is unexplained.

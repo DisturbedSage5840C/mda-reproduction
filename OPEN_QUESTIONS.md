@@ -1,24 +1,24 @@
 # Open questions
 
-Research decisions belong to the planner or the project owner. "Default" is the
-roadmap default (D1-D7) or what the code does today; none of it is settled.
+Rulings below follow the paper-PDF review on 2026-12-17. Defaults are explicit
+where the paper is silent; unresolved items remain open.
 
 ## Needed before Phase 1
 
 | ID | Question | Default for now |
 |----|----------|-----------------|
 | Q1 | Which GPU do we use for Phase 1 and later? The local machine has no NVIDIA GPU. | none |
-| Q2 | Standard or deduplicated Pile for each model size? (14M and 31M exist only as standard.) | same stream as public Pythia (D2) |
-| Q3 | What is the exact emergence definition? Public checkpoints are only at 1000 and 2000 inside the window, so the retrain must resolve it. | midpoint between noise floor and plateau, every 50 steps, plus AUC (D7) |
+| Q2 | Standard or deduplicated Pile for each model size? | Standard Pile as primary; record it as an unverified assumption. |
+| Q3 | What is the exact emergence definition? | t_10 = first checkpoint with score > 0.10; t_40 = first with score >= 0.40, on the best head. These are ours, not a paper formula. |
 
 ## Raised by the E0 run
 
 | ID | Question | What E0 did |
 |----|----------|-------------|
-| Q5 | Should a BOS token be prepended to the test sequences? Appendix C does not mention one. | yes, token 0 |
-| Q6 | Is the previous-token score measured on repeated random tokens or on natural text? | the same repeated random sequences |
-| Q7 | 14M induction: target L3H3 only, although L3H1 is level with it on the public model? | all heads recorded; no target chosen |
-| Q15 | The paper's heads do not stand out on the public 31M, 70M and 160M checkpoints (DISCREPANCIES.md D3). On our retrained models, do we target the paper's indices, or the heads that score highest in our own run? | nothing chosen; all heads recorded |
+| Q5 | Should a BOS token be prepended to the test sequences? | BOS prepended as primary; also compute no-BOS and log a discrepancy if a gate metric differs by >= 0.05. |
+| Q6 | Is the previous-token score measured on repeated random tokens or on natural text? | Primary: i.i.d. random tokens of length 2L, with L from [8,20]. Also report the duplicated version. |
+| Q7 | 14M induction: target L3H3 only, although L3H1 is level with it on the public model? | Keep L3H3; record L3H1 and L3H0 as co-induction heads; use best-of-all-heads for timing. |
+| Q15 | On retrained models, do we target the paper's indices or the heads that score highest in our own run? | Select argmax at the last window step; tie-break lower layer then lower head; always report paper heads alongside. |
 
 Q4 (which induction formula to use) is closed: Appendix C gives it, the mean over
 i = 1..L-1, and the code follows it since commit 42e48f1.
@@ -27,10 +27,10 @@ i = 1..L-1, and the code follows it since commit 42e48f1.
 
 | ID | Question | Default for now |
 |----|----------|-----------------|
-| Q8 | How many seeds per curve? | at least 3 (D6) |
-| Q9 | Insertion: replace or add samples, and how are they spread (App. E.3, H)? | replace random samples, spread uniformly (D4) |
-| Q10 | How is the loss normalised when samples are masked? | keep the batch denominator, zero the sample's loss (D3) |
-| Q11 | At which checkpoint is influence computed? | end of the window (D5) |
-| Q12 | What does "excluded for masking" mean for the 160M top-K? | none |
-| Q13 | "LaTeX and HTML" or "LaTeX, XML" (the abstract wording differs)? | none |
+| Q8 | How many seeds per curve? | At least 3 training seeds per arm; fewer are descriptive single-seed results only. |
+| Q9 | Insertion: replace or add samples, and how are they spread (App. E.3, H)? | Open, not blocking E1. Default for E3: replace slots in fixed 1024-sample batches, plus a dispersed run. |
+| Q10 | How is the loss normalised when samples are masked? | Open, not blocking E1. Default: zero sample loss and retain the original batch denominator; run renormalised sensitivity check. |
+| Q11 | At which checkpoint is influence computed? | One checkpoint at the end of the window, scored against all window sequences. |
+| Q12 | What does "excluded for masking" mean for the 160M top-K? | Open: induction masking count is resolved; 160M previous-token masking count remains unexplained. |
+| Q13 | "LaTeX and HTML" or "LaTeX, XML" (the abstract wording differs)? | Resolved: LaTeX/XML. |
 | Q14 | In what mix are the synthetic samples inserted? App. E.3 gives counts and steps (14M 100,000 at 900; 31M 20,000 at 800; 70M 20,000 at 700; 160M 10,000 at 600). | none |
