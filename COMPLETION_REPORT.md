@@ -26,6 +26,7 @@ verifiable action. It is updated whenever a material project milestone completes
 | Copy-target index oracle | Complete | `tests/test_copy_target_indexing.py`, commit `f0697e0` |
 | Direct versus released probe objective test | Complete | `tests/test_copy_target_indexing.py`, commit `822fd32` |
 | Released configuration facts | Complete | `notes/repo_map.md`, commit `58c29fa` |
+| E1b readiness investigation | Complete; training not started | `notes/e1b_readiness.md` |
 
 ## Current work
 
@@ -54,11 +55,15 @@ present. The original Pile validation endpoint currently fails TLS validation,
 and no alternative corpus has been substituted. All E1a summary CSVs mark the
 loss field unavailable explicitly.
 
+E1b cannot run on the current workstation: it has no CUDA device and insufficient
+storage for the roughly 561-GiB official standard Pile corpus.
+
 ## Next work
 
-1. Document the official Pythia-14M training configuration, preshuffled Pile
-   source, data size, and 50-step timing-run requirements. Do not start E1b
-   training without CUDA hardware.
+1. Obtain CUDA hardware and enough data storage, then run the required E1b
+   50-step timing measurement before approving a 3,000-step retrain.
+2. Obtain and pin a fixed, verifiable Pile validation slice so E1a loss bands
+   and Gate A1 can be evaluated.
 
 ## Verification
 
