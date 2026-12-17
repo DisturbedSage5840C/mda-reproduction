@@ -15,3 +15,14 @@ checkpoints/
 *.bin
 *.safetensors
 *.npy
+*.npz
+*.pth
+*.ckpt
+*.zst
+*.parquet
+*.jsonl
+# secrets
+.env
+.env.*
+*.pem
+*.key
