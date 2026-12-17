@@ -1,0 +1,14 @@
+{
+  "first_record": 7168000,
+  "last_record": 7169023,
+  "record_len": 2049,
+  "first_byte": 29374464000,
+  "end_byte": 29378660352,
+  "dtype": "uint16",
+  "sha256": "4a90a3087a9ddf6361d7c09dd6043656fd3ce395c319e3a53b28f92b7c46b1d9",
+  "max_token_id": 50276,
+  "dataset_url": "https://huggingface.co/datasets/EleutherAI/pile-standard-pythia-preshuffled/resolve/main",
+  "idx_file": "document.idx",
+  "shard_file": "document-00000-of-00020.bin",
+  "commit": "326dcc275048ef31ae21c9c19dda5a5649c08815"
+}
