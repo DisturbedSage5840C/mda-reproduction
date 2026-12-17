@@ -11,6 +11,10 @@ architecture and hyperparameters, seed 1234, the official global batch of 1,024
 sequences, and a locally implemented MPS training loop. Store source data and
 all run artifacts on the external SSD.
 
+Initialise from the public `EleutherAI/pythia-14m` `step0` weights. Run to step
+2,100 first; extend to 3,000 only when the owner says so. Work that needs the
+SSD starts on 2026-12-20.
+
 This preserves the experimental quantities most relevant to the paper:
 
 - token stream and sequence order;
@@ -77,8 +81,27 @@ configuration values, not an arbitrary transformer. The required properties are
 six 128-wide layers, four heads, 512-wide MLP, partial rotary factor 0.25,
 parallel residual, untied embedding/unembedding, vocabulary 50,304, and context
 length 2,048. Match Adam `(lr=1e-3, betas=(0.9,0.95), eps=1e-8)`, weight decay
-0.1, gradient clip 1.0, cosine schedule to `1e-4`, and 1% warmup over the
-declared training horizon.
+0.1, gradient clip 1.0, cosine schedule to `1e-4`, and 1% warmup. The schedule
+horizon is 143,000 steps (warmup 1,430), not the length of our run.
+
+### Behaviour read from the training code
+
+Read from GPT-NeoX v1.0 and DeeperSpeed commit `eb7f5cf`. That these are the
+versions used to train Pythia is an assumption, not independently confirmed.
+
+- The `"Adam"` optimizer setting runs FusedAdam in AdamW mode: weight decay is
+  decoupled from the gradient (`torch.optim.AdamW`, not `torch.optim.Adam`).
+- No weight decay on biases or LayerNorm parameters; decay on everything else,
+  including the embedding and output matrices.
+- The schedule steps after the optimizer. The first optimizer step has learning
+  rate 0, and warmup gives step `k` the rate `1e-3 * (k - 1) / 1430`.
+- After warmup the rate is `1e-3 / 2 * (cos(pi * (s - 1430) / 143000) + 1)`,
+  floored at `1e-4`, where `s` counts successful optimizer steps. The divisor is
+  143,000, not 143,000 - 1,430.
+- Gradients are clipped by global norm to 1.0 after unscaling.
+- Dynamic loss scaling: initial scale 2^12, window 1,000, minimum 1,
+  hysteresis 2. An overflow skips the whole optimizer step (the moments and the
+  schedule do not advance), but the batch is still consumed.
 
 Run MPS with microbatch 1 and accumulate gradients for 1,024 microbatches before
 each optimizer step. Divide each microbatch loss by 1,024 before backward so the
@@ -102,7 +125,7 @@ The mandatory 50-step timing run consumes only 0.195 GiB of token payload. Its
 measured duration, maximum memory, temperature/throttling behaviour, and loss
 trace determine whether the 3,000-step run should proceed.
 
-## Required gates before a 3,000-step run
+## Required gates before the run to step 2,100
 
 1. External SSD is mounted, writable, and has the required free capacity.
 2. Download checksums match the Hub LFS SHA-256 values.
@@ -113,7 +136,12 @@ trace determine whether the 3,000-step run should proceed.
 6. The 50-step run completes, creates a resumable checkpoint, and produces a
    monotonic data position with no repeated or skipped record.
 7. The projected duration and external-SSD behavior are written to
-   `COMPLETION_REPORT.md` before the 3,000-step launch.
+   `COMPLETION_REPORT.md` and reported to the owner before the longer run.
+8. Loss and weights at steps 1, 2, 4, 8, 16 and 32 are compared with the public
+   checkpoints of the same step, and the differences are reported.
+
+The run to 2,100 keeps a full resumable checkpoint every 25 steps plus the SPEC
+E1 checkpoints. Step 3,000 needs a separate approval.
 
 ## Remaining fidelity limits
 
@@ -123,8 +151,10 @@ trace determine whether the 3,000-step run should proceed.
 - The published 14M YAML references a `pile_deduped` local path even though the
   official model table describes 14M as standard Pile. The primary run follows
   the standard model-card/table declaration and logs this source inconsistency.
-- The fixed Pile validation slice in SPEC E1 still needs to be pinned before
-  Gate A1 can be evaluated.
+- The held-out slice for Gate A1 is records 7,168,000 to 7,169,023 of the
+  training stream, not a Pile validation set (SPEC amendment of 2026-12-17).
+  The PolyPythia seed runs may use a different data order, so a few of these
+  records may appear in their first 2,000 steps (not checked).
 
 ## Sources
 

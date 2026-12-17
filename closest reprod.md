@@ -13,10 +13,12 @@ Preserve:
 
 - 14M Pythia architecture: 6 layers, width 128, 4 heads, 32-dimensional heads;
 - 2,048-token sequence length and 50,304-token vocabulary;
-- seed 1234 and the official initialization family;
-- Adam: learning rate 1e-3, betas (0.9, 0.95), epsilon 1e-8;
-- weight decay 0.1, gradient clipping 1.0, no dropout;
-- cosine schedule to 1e-4 with 1% warmup;
+- seed 1234, initialised from the public `EleutherAI/pythia-14m` `step0` weights;
+- Adam with decoupled weight decay (what GPT-NeoX's `"Adam"` setting runs):
+  learning rate 1e-3, betas (0.9, 0.95), epsilon 1e-8;
+- weight decay 0.1 (not on biases or LayerNorm), gradient clipping 1.0, no dropout;
+- cosine schedule to 1e-4 with a horizon of 143,000 steps (warmup 1,430 steps).
+  The horizon is the official one, not the length of our run;
 - official global batch: 1,024 sequences / 2,097,152 tokens per optimizer step;
 - official Pythia training-record order, checkpoints, and E1 evaluation plan.
 
@@ -50,6 +52,9 @@ one is necessary. Do not make a duplicate merged 602-GB dataset.
 
 ## Required order of work
 
+Work that needs the external SSD (steps 1-4 and 6 onward) starts on 2026-12-20.
+The training code and its tests are written before then.
+
 1. Connect the external SSD and verify it is writable with at least 200 GB free.
 2. Download the first official standard-Pile shard and index to the SSD.
 3. Verify the Hub SHA-256 checksums.
@@ -58,8 +63,20 @@ one is necessary. Do not make a duplicate merged 602-GB dataset.
 5. Implement the MPS training loop and test a single finite forward/backward
    update.
 6. Run 50 steps using exact data order, saving a fully resumable checkpoint.
+   At steps 1, 2, 4, 8, 16 and 32, compare loss and weights with the public
+   `pythia-14m` checkpoints of the same step and report the differences.
 7. Record real timing, memory, thermals, SSD behavior, and loss trace.
-8. If the run is stable, continue to 3,000 steps with checkpoints and E1 scores.
+8. Stop and report to the owner.
+9. If approved, run to step 2,100 with a full resumable checkpoint every 25 steps,
+   plus the SPEC E1 checkpoints and scores.
+10. Extend to step 3,000 only when the owner says so.
+
+## Held-out slice for Gate A1
+
+Records 7,168,000 to 7,169,023 of the official stream (one global batch, the
+batch of training step 7,000). None of our run's steps reach it. The index must
+show that the range lies inside the staged shard, and its SHA-256 is recorded.
+Public and own checkpoints are scored on the same records.
 
 ## Measured feasibility
 
@@ -71,7 +88,7 @@ the model parameters directly in fp16. At 1,024 accumulation passes per official
 global step, the projection is:
 
 - about 266 seconds per optimizer step;
-- about 9.25 compute-days for 3,000 steps;
+- about 6.5 compute-days for 2,100 steps and 9.25 for 3,000;
 - plus checkpointing, E1 scoring, external-SSD I/O, and any thermal throttling.
 
 The 50-step test is mandatory before committing to the full run.

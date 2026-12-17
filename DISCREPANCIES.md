@@ -27,12 +27,14 @@ Public pythia-14m L3H3 = 0.625 at step 2000; paper Table 2 baseline 0.432 ("at t
 ### D6 (new): emergence formula not stated: status OPEN
 App. C gives prose only (~0.1 floor, 0.4-0.5 plateau). We use t_10 and t_40 (SPEC E1) and label them ours.
 
-### D8 (new): the released probe is not the paper's probe: status CONFIRMED by reading the code (not yet run)
+### D8 (new): the released probe is not the paper's probe: status TESTED (commit 822fd32, tests/test_copy_target_indexing.py)
+The test runs the released `_compute_loss` on a tiny random model and shows that its value differs from the direct head-to-unembedding objective. It checks the two functions differ; it does not measure how much the top-K sample lists differ on Pythia.
 Paper (A.3): f_ind = direct logit contribution of the head, <r_t, W_U[:, y_t]>, with y_t = x_{rho(t)+1}, rho(t) = latest r<t with x_r = x_t.
 Released code (probes/copy_target.py, `_compute_loss`): runs the whole model and sums log-probabilities of the copy targets, `log_probs[t-1, target]`, then differentiates that with respect to the target head's weights. That is a through-the-network log-probability objective, not a direct head-to-unembedding contribution. The two are related but not the same function, so their top-K lists can differ.
 Also: the synthetic probe is a prefix of length seq_len/2 (32 tokens at the shipped setting) repeated once, i.e. R=2, with token ids drawn from the full padded vocabulary `d_vocab`; the paper's A.3 text says the block is "repeated across the context".
 
-### D9 (new): all shipped configs use the off-by-one indexing mode: status CONFIRMED by reading the code (not yet run)
+### D9 (new): all shipped configs use the off-by-one indexing mode: status TESTED (commit f0697e0, tests/test_copy_target_indexing.py)
+The test shows that `"previous"` matches the Appendix A.3 rule and that `"current"` does not (a strict expected failure).
 `induction_match: "previous"` takes the key token at position t-1 (the token at the query position whose logits are scored at t-1) and looks only at positions before it: this is the paper's rho(t) rule.
 `induction_match: "current"` takes the key at position t (the token being predicted) and scores the successor of its earlier occurrence at logit position t-1. In a repeated sequence p p, at t = h + j the target becomes p_{j+1}, but the logits at t-1 should predict p_j. So "current" asks each position to predict one token further ahead than induction does.
 Both config/base.yaml and config/copy_target.yaml set `induction_match: "current"`. So either the authors' reported results used a different setting than their released configs, or their induction attribution used the skip-ahead objective. We cannot tell which.

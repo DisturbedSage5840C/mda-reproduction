@@ -65,3 +65,29 @@ Insertion semantics (Q9), masking semantics (Q10), influence checkpoint (Q11): t
   the specified fixed Pile validation slice was not locally available and was
   not replaced with another corpus. Therefore A1 cannot be evaluated until that
   dataset is obtained; A2 can use the recorded head-score bands.
+  (Clarification added later the same day: the wording "no intervention result
+  had been seen: no" above means that none had been seen.)
+
+- 2026-12-17 — Laptop run plan and held-out slice, from the owner's
+  instructions; no intervention result seen: yes (true: no intervention has
+  been run, so none has been seen).
+  - E1b runs on an Apple M4 laptop (MPS) instead of a CUDA GPU, because no GPU
+    is available. Plan: `notes/laptop_closest_reproduction.md`.
+  - The learning-rate schedule horizon is 143,000 steps (warmup 1,430), as in
+    the official config, whatever the length of our run.
+  - E1b starts from the public `EleutherAI/pythia-14m` `step0` weights. In the
+    50-step timing run, loss and weights at steps 1, 2, 4, 8, 16 and 32 are
+    compared with the public checkpoints and the differences are reported.
+  - "Held-out loss on a fixed slice of the Pile validation data" is replaced by:
+    records 7,168,000 to 7,169,023 of the official training stream (the batch of
+    step 7,000; 1,024 records of 2,049 tokens), mean next-token cross-entropy,
+    the same records for public and own checkpoints. The index must show the
+    range is inside the first shard; indices and SHA-256 are recorded in the
+    repository. Reason: the validation set was not available. Limit: the
+    PolyPythia seed runs may use a different data order (not checked), so a few
+    of these records may be among their first 2,000 batches.
+  - E1b trains to step 2,100 first (covers A3's upper bound), with a full
+    resumable checkpoint every 25 steps in addition to the E1b checkpoints.
+    Model-only checkpoints are also saved at steps 1, 2, 4, ... 512 for the
+    public comparison. Training continues to 3,000 only on the owner's say-so.
+  - Gate A criteria and thresholds are unchanged.

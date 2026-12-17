@@ -13,7 +13,7 @@ Retrain Pythia-14M so that later interventions have a baseline we control.
 | Item | Value |
 |------|-------|
 | Model | 6 layers, d_model 128, 4 heads, d_head 32, LR 1e-3 |
-| Recipe (to be verified against Pythia before use) | AdamW betas 0.9/0.95, weight decay 0.01, cosine schedule, warmup 1% of 143,000 steps, seed 1234, 1024 sequences of 2048 tokens per step |
+| Recipe (to be verified against Pythia before use) | AdamW betas 0.9/0.95, weight decay 0.1 (official config; an earlier draft said 0.01), cosine schedule, warmup 1% of 143,000 steps, seed 1234, 1024 sequences of 2048 tokens per step |
 | Data | first 2000 steps of the public Pythia stream (standard or deduplicated: Q2) |
 | Checkpoints | full training state every 100 steps |
 | Scores | induction and previous-token score for every head, every 50 steps |
