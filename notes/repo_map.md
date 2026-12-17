@@ -125,6 +125,27 @@ and checkpoint-conversion APIs used by the files above.
    `build_dataloaders(cfg)` even though its signature requires separate keyword
    arguments (including rank and world size).
 
+## Config facts
+
+- `config/base.yaml` and `config/copy_target.yaml` set
+  `induction_match: "current"`; this is the released skip-ahead configuration,
+  rather than the Appendix-A.3 index convention exercised in
+  `tests/test_copy_target_indexing.py`.
+- `probe.seed` is present in those configurations but is not applied by the
+  synthetic copy-target probe; generation uses the ambient Torch RNG.
+- `config/prev_attn.yaml` loads a path named `nomask1200`, sets
+  `num_train_samples: 1228800` (= 1200 x 1024), and sets `top_k: 204800`.
+  Paper Table 5 reports 100,000 top samples for 14M previous-token.
+- `config/copy_target.yaml` uses `batch_size_ekfac: 16` for 160M, while paper
+  Table 4 reports 4. All shipped configs request `dtype: "bfloat16"`.
+- The README says the experiments use only samples from the first 2,000 Pythia
+  training steps.
+- Suspected issue 2 (the `prev_attn` qkvo branch does not accumulate Q/K/V/O
+  gradients) is not on the current reproduction path: previous-token uses qk.
+- Suspected issue 4 (the dataset copy-target loader has the wrong call
+  signature) is not on the current reproduction path: induction uses the
+  synthetic copy-target probe.
+
 ## Uncertainties / limits of this review
 
 * The source contains no tests, pinned revision metadata, or semantics proving
