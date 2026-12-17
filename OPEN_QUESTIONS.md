@@ -21,7 +21,7 @@ roadmap default (D1-D7) or what the code does today; none of it is settled.
 | Q15 | The paper's heads do not stand out on the public 31M, 70M and 160M checkpoints (DISCREPANCIES.md D3). On our retrained models, do we target the paper's indices, or the heads that score highest in our own run? | nothing chosen; all heads recorded |
 
 Q4 (which induction formula to use) is closed: Appendix C gives it, the mean over
-i = 1..L-1, and the code follows it since commit 4b15f8b.
+i = 1..L-1, and the code follows it since commit 42e48f1.
 
 ## From the roadmap, section 8
 

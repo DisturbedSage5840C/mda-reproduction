@@ -15,12 +15,12 @@ Runs behind the table (all from a clean tree):
 
 | Run | Run id | Commit |
 |-----|--------|--------|
-| pythia-14m | e0-20261217T121502Z | 4b15f8b |
-| pythia-14m-seed4321 | e0-20261217T121753Z | 4b74e0d |
-| pythia-14m-late | e0-20261217T121801Z | 4b74e0d |
-| pythia-31m | e0-20261217T121827Z | 4b74e0d |
-| pythia-70m | e0-20261217T121635Z | 4b74e0d |
-| pythia-160m | e0-20261217T121703Z | 4b74e0d |
+| pythia-14m | e0-20261217T121502Z | 42e48f1 |
+| pythia-14m-seed4321 | e0-20261217T121753Z | db01a1d |
+| pythia-14m-late | e0-20261217T121801Z | db01a1d |
+| pythia-31m | e0-20261217T121827Z | db01a1d |
+| pythia-70m | e0-20261217T121635Z | db01a1d |
+| pythia-160m | e0-20261217T121703Z | db01a1d |
 
 The E0 code is the same at both commits.
 
@@ -83,3 +83,9 @@ the paper's head, its rank among all heads, and the top head (steps from 1000).
 | pythia-160m | prev_token | 2000 | L4H10 | 0.04 | 142 of 144 | L3H2 | 0.96 |
 | pythia-160m | prev_token | 5000 | L4H10 | 0.04 | 142 of 144 | L3H2 | 0.97 |
 | pythia-160m | prev_token | 143000 | L4H10 | 0.04 | 136 of 144 | L3H2 | 0.95 |
+
+## Commit hashes
+
+The history was rewritten once before publication (author address, local paths and
+document wording), which changed every commit hash. The hashes above and in
+`runs/run_table.csv` are the new ones; `runs/hash_map.csv` maps old to new.
