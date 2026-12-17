@@ -1,0 +1,19 @@
+# Gate A1 loss bands: the 10 public PolyPythia 14M runs on the pinned held-out slice.
+models:
+  - EleutherAI/pythia-14m
+  - EleutherAI/pythia-14m-seed1
+  - EleutherAI/pythia-14m-seed2
+  - EleutherAI/pythia-14m-seed3
+  - EleutherAI/pythia-14m-seed4
+  - EleutherAI/pythia-14m-seed5
+  - EleutherAI/pythia-14m-seed6
+  - EleutherAI/pythia-14m-seed7
+  - EleutherAI/pythia-14m-seed8
+  - EleutherAI/pythia-14m-seed9
+steps: [1000, 2000]
+device: mps
+batch_size: 1  # larger batches swap on 16 GB: logits are batch x 2048 x 50304
+seed: 1234
+slice_record: results/heldout/slice.json
+slice_data: data/heldout/records_7168000_7169023.bin
+output_dir: results/heldout
