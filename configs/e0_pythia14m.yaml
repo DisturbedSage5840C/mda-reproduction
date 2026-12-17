@@ -1,0 +1,14 @@
+# E0 on the public Pythia-14M checkpoints (all published steps up to 2000).
+model_name: pythia-14m
+steps: [0, 1, 2, 4, 8, 16, 32, 64, 128, 256, 512, 1000, 2000]
+seed: 1234
+device: cpu
+prepend_bos: true
+# roadmap 6.1: 100 sequences, 2 repeats, block length 8-20
+n_sequences: 100
+min_len: 8
+max_len: 20
+# random ids, excluding <|endoftext|> (0) and the padded ids above the tokenizer size
+vocab_low: 1
+vocab_high: 50277
+output_dir: results/e0/pythia-14m
