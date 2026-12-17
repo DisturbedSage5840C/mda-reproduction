@@ -58,3 +58,10 @@ Insertion semantics (Q9), masking semantics (Q10), influence checkpoint (Q11): t
 
 ### Amendment log
 (date, what changed, why, whether any intervention result had been seen: must be "no")
+
+- 2026-12-17 — Added E1a head-score bands from 10 public PolyPythia runs at
+  steps 1000 and 2000; no intervention result had been seen: no. Head-score
+  bands are recorded in `RESULTS.md`. Held-out-loss bands remain unavailable:
+  the specified fixed Pile validation slice was not locally available and was
+  not replaced with another corpus. Therefore A1 cannot be evaluated until that
+  dataset is obtained; A2 can use the recorded head-score bands.

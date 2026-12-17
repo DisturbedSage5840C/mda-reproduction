@@ -164,6 +164,19 @@ loss remains unavailable for the same fixed-validation-slice reason as 14M.
 Seven distinct best heads occurred for each metric at both steps. The all-head
 data are in `results/e1a/pythia-70m/`; held-out loss is still unavailable.
 
+## E1a: PolyPythia 160M public-seed reference band (17 Dec 2026)
+
+| Step | Metric | Best-head mean | SD | Min--max | Paper-head best fraction |
+|---|---|---:|---:|---:|---:|
+| 1000 | induction | 0.8018 | 0.0276 | 0.7531--0.8354 | L5H10: 0/10 |
+| 1000 | previous-token | 0.9520 | 0.0134 | 0.9280--0.9747 | L4H10: 0/10 |
+| 2000 | induction | 0.8876 | 0.0396 | 0.7978--0.9313 | L5H10: 0/10 |
+| 2000 | previous-token | 0.9585 | 0.0175 | 0.9177--0.9793 | L4H10: 0/10 |
+
+At step 1000, induction selected nine distinct best heads and previous-token
+selected seven; both selected seven at step 2000. The all-head data are in
+`results/e1a/pythia-160m/`. Held-out loss remains unavailable.
+
 ## Commit hashes
 
 The history was rewritten once before publication (author address, local paths and

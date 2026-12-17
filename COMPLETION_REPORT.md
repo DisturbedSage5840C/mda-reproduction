@@ -1,6 +1,6 @@
 # Completion report
 
-Last updated: 2026-12-17 (E1a 160M run in progress)
+Last updated: 2026-12-17 (E1a public-seed head metrics complete)
 
 ## Purpose
 
@@ -22,20 +22,20 @@ verifiable action. It is updated whenever a material project milestone completes
 | E1a 14M public-seed band | Complete | `results/e1a/pythia-14m/`, `RESULTS.md` |
 | E1a 31M public-seed band | Complete | `results/e1a/pythia-31m/`, `RESULTS.md` |
 | E1a 70M public-seed band | Complete | `results/e1a/pythia-70m/`, `RESULTS.md` |
+| E1a 160M public-seed band | Complete | `results/e1a/pythia-160m/`, `RESULTS.md` |
 
 ## Current work
 
-E1a 160M is evaluating the original public run and seed variants 1--9 at steps
-1000 and 2000. It uses 1,000 evaluation sequences and 10,000 sequence-bootstrap
-resamples per head and metric. Results will be saved to
-`results/e1a/pythia-160m/`, summarized in `RESULTS.md`, and committed/pushed on
-completion.
+No experiment is currently running. E1a head metrics are complete for 14M,
+31M, 70M, and 160M. Each size includes the original public run plus nine public
+seed variants at steps 1000 and 2000, measured with 1,000 sequences and 10,000
+sequence-bootstrap resamples.
 
 ## Main findings so far
 
 - The paper's models were retrained, so E0 public checkpoints are reference
   evidence, not a direct check of the paper's head identities.
-- Across public 14M, 31M, and 70M seeds, best-head identity is not stable.
+- Across public 14M, 31M, 70M, and 160M seeds, best-head identity is not stable.
   The paper's named head is frequently not the best head at either checkpoint.
 - This supports using the predeclared E1 target-head rule: select the best head
   in the project baseline and report paper heads alongside it.
@@ -50,11 +50,9 @@ loss field unavailable explicitly.
 
 ## Next work
 
-1. Complete and record E1a 160M.
-2. Add the E1a seed-band amendment to `SPEC.md` before any E1b work.
-3. Add the requested probe-oracle and objective-difference tests without editing
+1. Add the requested probe-oracle and objective-difference tests without editing
    `third_party/`.
-4. Document the official Pythia-14M training configuration, preshuffled Pile
+2. Document the official Pythia-14M training configuration, preshuffled Pile
    source, data size, and 50-step timing-run requirements. Do not start E1b
    training without CUDA hardware.
 
