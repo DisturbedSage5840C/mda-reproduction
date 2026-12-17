@@ -1,6 +1,56 @@
-"""Optimizer setup for the Pythia-14M retrain, following GPT-NeoX v1.0."""
+"""Optimizer setup and one training step of the Pythia-14M retrain (GPT-NeoX v1.0)."""
 
+import math
+from dataclasses import dataclass
+
+import torch
 from torch import nn
+from torch.nn import functional
+
+
+@dataclass(frozen=True)
+class StepResult:
+    loss: float
+    grad_norm: float  # unscaled, before clipping
+    overflow: bool  # True: no optimizer step was taken
+
+
+def accumulate_gradients(model: nn.Module, batch: torch.Tensor, *, loss_scale: float,
+                         micro_batch_size: int,
+                         autocast_dtype: torch.dtype | None) -> float:
+    """Backpropagate the scaled mean next-token loss of `batch`, a microbatch at a time."""
+    device = next(model.parameters()).device
+    total = torch.zeros((), device=device)
+    for micro in batch.split(micro_batch_size):
+        tokens = micro.long().to(device)
+        with torch.autocast(device.type, dtype=autocast_dtype,
+                            enabled=autocast_dtype is not None):
+            logits = model(input_ids=tokens[:, :-1], use_cache=False).logits
+        loss = functional.cross_entropy(logits.float().flatten(0, 1), tokens[:, 1:].flatten())
+        share = loss * (len(micro) / len(batch))
+        (share * loss_scale).backward()
+        total += share.detach()
+    return total.item()
+
+
+def train_step(model: nn.Module, optimizer: torch.optim.Optimizer, batch: torch.Tensor,
+               *, lr: float, loss_scale: float, clip_norm: float, micro_batch_size: int,
+               autocast_dtype: torch.dtype | None = None) -> StepResult:
+    """One global-batch step. A non-finite gradient skips the whole optimizer step."""
+    optimizer.zero_grad(set_to_none=True)
+    loss = accumulate_gradients(model, batch, loss_scale=loss_scale,
+                                micro_batch_size=micro_batch_size,
+                                autocast_dtype=autocast_dtype)
+    for param in model.parameters():
+        if param.grad is not None:
+            param.grad.div_(loss_scale)
+    grad_norm = nn.utils.clip_grad_norm_(model.parameters(), clip_norm).item()
+    overflow = not math.isfinite(grad_norm)
+    if not overflow:
+        for group in optimizer.param_groups:
+            group["lr"] = lr
+        optimizer.step()
+    return StepResult(loss, grad_norm, overflow)
 
 
 def decay_param_groups(model: nn.Module, weight_decay: float) -> list[dict]:
