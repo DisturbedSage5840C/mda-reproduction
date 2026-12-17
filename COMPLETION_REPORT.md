@@ -27,6 +27,7 @@ verifiable action. It is updated whenever a material project milestone completes
 | Direct versus released probe objective test | Complete | `tests/test_copy_target_indexing.py`, commit `822fd32` |
 | Released configuration facts | Complete | `notes/repo_map.md`, commit `58c29fa` |
 | E1b readiness investigation | Complete; training not started | `notes/e1b_readiness.md` |
+| Closest laptop reproduction design | Complete; awaits external SSD | `notes/laptop_closest_reproduction.md` |
 
 ## Current work
 
@@ -58,11 +59,18 @@ loss field unavailable explicitly.
 E1b cannot run on the current workstation: it has no CUDA device and insufficient
 storage for the roughly 561-GiB official standard Pile corpus.
 
+The selected laptop plan stages only the official first 30-GB data shard plus
+the 1.76-GB index, then trains the official first 3,000 ordered steps with MPS.
+A synthetic MPS benchmark projects about 10.3 compute-days for those 3,000
+steps with microbatch 1 and exact global-batch accumulation.
+
 ## Next work
 
-1. Obtain CUDA hardware and enough data storage, then run the required E1b
-   50-step timing measurement before approving a 3,000-step retrain.
-2. Obtain and pin a fixed, verifiable Pile validation slice so E1a loss bands
+1. Connect the external SSD, verify capacity/filesystem, then stage and checksum
+   the minimum official source shard and index.
+2. Implement the MPS-compatible exact-recipe trainer and run the required
+   50-step timing/validation run before starting 3,000 steps.
+3. Obtain and pin a fixed, verifiable Pile validation slice so E1a loss bands
    and Gate A1 can be evaluated.
 
 ## Verification
