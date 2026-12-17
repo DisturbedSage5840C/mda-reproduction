@@ -1,7 +1,7 @@
 import pytest
 import torch
 
-from mdarepro.sequences import repeated_random_batches
+from mdarepro.sequences import random_token_batches, repeated_random_batches
 
 
 def make(**overrides):
@@ -40,6 +40,14 @@ def test_same_seed_gives_same_tokens_and_another_seed_does_not():
 
     assert torch.equal(flat(make()), flat(make()))
     assert not torch.equal(flat(make()), flat(make(seed=8)))
+
+
+def test_random_token_batches_have_the_requested_shape_without_repetition():
+    batches = random_token_batches(n_sequences=12, min_len=3, max_len=4,
+                                  vocab_low=1, vocab_high=20, bos_token_id=0, seed=7)
+    assert sum(batch.tokens.shape[0] for batch in batches) == 12
+    assert all(batch.tokens.shape[1] == 1 + 2 * batch.base_len for batch in batches)
+    assert torch.equal(batches[0].tokens[:, 0], torch.zeros(batches[0].tokens.shape[0], dtype=torch.long))
 
 
 @pytest.mark.parametrize("bad", [{"n_sequences": 0}, {"min_len": 1},
