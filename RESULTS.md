@@ -152,6 +152,18 @@ At step 2000, induction selected six distinct best heads and previous-token
 selected eight. The all-head data are in `results/e1a/pythia-31m/`; held-out
 loss remains unavailable for the same fixed-validation-slice reason as 14M.
 
+## E1a: PolyPythia 70M public-seed reference band (17 Dec 2026)
+
+| Step | Metric | Best-head mean | SD | Min--max | Paper-head best fraction |
+|---|---|---:|---:|---:|---:|
+| 1000 | induction | 0.7761 | 0.0393 | 0.7141--0.8227 | L4H3: 0/10 |
+| 1000 | previous-token | 0.9103 | 0.0297 | 0.8608--0.9492 | L3H3: 0/10 |
+| 2000 | induction | 0.8026 | 0.0512 | 0.7371--0.8679 | L4H3: 0/10 |
+| 2000 | previous-token | 0.9217 | 0.0149 | 0.8878--0.9377 | L3H3: 0/10 |
+
+Seven distinct best heads occurred for each metric at both steps. The all-head
+data are in `results/e1a/pythia-70m/`; held-out loss is still unavailable.
+
 ## Commit hashes
 
 The history was rewritten once before publication (author address, local paths and
