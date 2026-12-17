@@ -23,6 +23,9 @@ verifiable action. It is updated whenever a material project milestone completes
 | E1a 31M public-seed band | Complete | `results/e1a/pythia-31m/`, `RESULTS.md` |
 | E1a 70M public-seed band | Complete | `results/e1a/pythia-70m/`, `RESULTS.md` |
 | E1a 160M public-seed band | Complete | `results/e1a/pythia-160m/`, `RESULTS.md` |
+| Copy-target index oracle | Complete | `tests/test_copy_target_indexing.py`, commit `f0697e0` |
+| Direct versus released probe objective test | Complete | `tests/test_copy_target_indexing.py`, commit `822fd32` |
+| Released configuration facts | Complete | `notes/repo_map.md`, commit `58c29fa` |
 
 ## Current work
 
@@ -39,6 +42,9 @@ sequence-bootstrap resamples.
   The paper's named head is frequently not the best head at either checkpoint.
 - This supports using the predeclared E1 target-head rule: select the best head
   in the project baseline and report paper heads alongside it.
+- The released `current` copy-target setting is one logit position earlier than
+  the paper index oracle; the released objective is a whole-model log-probability
+  sum rather than a selected-head direct logit contribution.
 
 ## Known limitation
 
@@ -50,9 +56,7 @@ loss field unavailable explicitly.
 
 ## Next work
 
-1. Add the requested probe-oracle and objective-difference tests without editing
-   `third_party/`.
-2. Document the official Pythia-14M training configuration, preshuffled Pile
+1. Document the official Pythia-14M training configuration, preshuffled Pile
    source, data size, and 50-step timing-run requirements. Do not start E1b
    training without CUDA hardware.
 
