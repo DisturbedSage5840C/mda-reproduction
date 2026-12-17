@@ -19,6 +19,7 @@ class E0Config:
     vocab_low: int
     vocab_high: int
     output_dir: str
+    bootstrap_resamples: int = 10_000
 
 
 def load_e0_config(path):
@@ -26,10 +27,13 @@ def load_e0_config(path):
     if not isinstance(data, dict):
         raise ValueError(f"{path}: expected a mapping")
     names = {f.name for f in fields(E0Config)}
-    if names != set(data):
-        raise ValueError(f"{path}: missing {sorted(names - set(data))}, "
+    required = names - {"bootstrap_resamples"}
+    if not required <= set(data) or not set(data) <= names:
+        raise ValueError(f"{path}: missing {sorted(required - set(data))}, "
                          f"unknown {sorted(set(data) - names)}")
     steps = data["steps"]
     if not steps or len(set(steps)) != len(steps) or min(steps) < 0:
         raise ValueError(f"{path}: steps must be unique non-negative integers, got {steps}")
+    if data.get("bootstrap_resamples", 10_000) < 1:
+        raise ValueError(f"{path}: bootstrap_resamples must be positive")
     return E0Config(**{**data, "steps": tuple(sorted(steps))})

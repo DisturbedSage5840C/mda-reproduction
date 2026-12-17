@@ -29,6 +29,12 @@ def test_writes_scores_for_every_step_and_head_plus_plot_and_run_row(tmp_path):
     rows = list(csv.DictReader((out / "head_scores.csv").open()))
     assert len(rows) == 2 * 2 * 2
     assert {r["step"] for r in rows} == {"0", "4"}
+    assert all(float(r["induction_ci_low"]) <= float(r["induction"]) <=
+               float(r["induction_ci_high"]) for r in rows)
+    with __import__("numpy").load(out / "per_sequence_scores.npz") as saved:
+        assert saved["steps"].tolist() == [0, 4]
+        assert saved["induction"].shape == (2, 4, 2, 2)
+        assert saved["prev_token"].shape == (2, 4, 2, 2)
     assert (out / "head_scores.png").stat().st_size > 0
     table = list(csv.DictReader((tmp_path / "runs" / "run_table.csv").open()))
     assert table[0]["outcome"] == "ok" and table[0]["commit"] == "abc"

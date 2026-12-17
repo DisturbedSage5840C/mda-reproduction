@@ -1,0 +1,13 @@
+# E0 robustness: independent 1,000-sequence measurement of Pythia-14M at step 2000.
+model_name: pythia-14m
+steps: [2000]
+seed: 1234
+device: cpu
+prepend_bos: true
+n_sequences: 1000
+min_len: 8
+max_len: 20
+vocab_low: 1
+vocab_high: 50277
+bootstrap_resamples: 10000
+output_dir: results/e0/pythia-14m-robustness1000
