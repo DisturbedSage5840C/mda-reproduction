@@ -125,6 +125,11 @@ The mandatory 50-step timing run consumes only 0.195 GiB of token payload. Its
 measured duration, maximum memory, temperature/throttling behaviour, and loss
 trace determine whether the 3,000-step run should proceed.
 
+Checked against the public weights (cached revisions, 2026-12-17): `step1` is
+identical to `step0`, as a zero learning rate at the first step implies. The
+public checkpoints are stored in fp16, so our weights are compared after casting
+to fp16.
+
 ## Required gates before the run to step 2,100
 
 1. External SSD is mounted, writable, and has the required free capacity.
