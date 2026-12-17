@@ -1,0 +1,33 @@
+<project>/.venv/lib/python3.10/site-packages/pydantic/_internal/_generate_schema.py:2422: UnsupportedFieldAttributeWarning: The 'repr' attribute with value False was provided to the `Field()` function, which has no effect in the context it was used. 'repr' is field-specific metadata, and can only be attached to a model field using `Annotated` metadata or by assignment. This may have happened because an `Annotated` type alias using the `type` statement was used, or if the `Field()` function was attached to a single member of a union type.
+  warnings.warn(
+<project>/.venv/lib/python3.10/site-packages/pydantic/_internal/_generate_schema.py:2422: UnsupportedFieldAttributeWarning: The 'frozen' attribute with value True was provided to the `Field()` function, which has no effect in the context it was used. 'frozen' is field-specific metadata, and can only be attached to a model field using `Annotated` metadata or by assignment. This may have happened because an `Annotated` type alias using the `type` statement was used, or if the `Field()` function was attached to a single member of a union type.
+  warnings.warn(
+WARNING:root:Pythia models on HF were updated on 4/3/23! add '-v0' to model name to access the old models.
+Loaded pretrained model pythia-160m into HookedTransformer
+scored step 0
+WARNING:root:Pythia models on HF were updated on 4/3/23! add '-v0' to model name to access the old models.
+Loaded pretrained model pythia-160m into HookedTransformer
+scored step 256
+WARNING:root:Pythia models on HF were updated on 4/3/23! add '-v0' to model name to access the old models.
+'(ProtocolError('Connection aborted.', RemoteDisconnected('Remote end closed connection without response')), '(Request ID: 5ffc3e84-6488-4c10-8011-a4833afc21a8)')' thrown while requesting HEAD https://huggingface.co/EleutherAI/pythia-160m/resolve/step512/generation_config.json
+WARNING:huggingface_hub.utils._http:'(ProtocolError('Connection aborted.', RemoteDisconnected('Remote end closed connection without response')), '(Request ID: 5ffc3e84-6488-4c10-8011-a4833afc21a8)')' thrown while requesting HEAD https://huggingface.co/EleutherAI/pythia-160m/resolve/step512/generation_config.json
+Retrying in 1s [Retry 1/5].
+WARNING:huggingface_hub.utils._http:Retrying in 1s [Retry 1/5].
+Loaded pretrained model pythia-160m into HookedTransformer
+scored step 512
+WARNING:root:Pythia models on HF were updated on 4/3/23! add '-v0' to model name to access the old models.
+Loaded pretrained model pythia-160m into HookedTransformer
+scored step 1000
+WARNING:root:Pythia models on HF were updated on 4/3/23! add '-v0' to model name to access the old models.
+Loaded pretrained model pythia-160m into HookedTransformer
+scored step 2000
+WARNING:root:Pythia models on HF were updated on 4/3/23! add '-v0' to model name to access the old models.
+Loaded pretrained model pythia-160m into HookedTransformer
+scored step 5000
+WARNING:root:Pythia models on HF were updated on 4/3/23! add '-v0' to model name to access the old models.
+'(ProtocolError('Connection aborted.', RemoteDisconnected('Remote end closed connection without response')), '(Request ID: fd2c5f20-abfd-45a4-a8c2-d376b7389f51)')' thrown while requesting HEAD https://huggingface.co/EleutherAI/pythia-160m/resolve/step143000/generation_config.json
+WARNING:huggingface_hub.utils._http:'(ProtocolError('Connection aborted.', RemoteDisconnected('Remote end closed connection without response')), '(Request ID: fd2c5f20-abfd-45a4-a8c2-d376b7389f51)')' thrown while requesting HEAD https://huggingface.co/EleutherAI/pythia-160m/resolve/step143000/generation_config.json
+Retrying in 1s [Retry 1/5].
+WARNING:huggingface_hub.utils._http:Retrying in 1s [Retry 1/5].
+Loaded pretrained model pythia-160m into HookedTransformer
+scored step 143000

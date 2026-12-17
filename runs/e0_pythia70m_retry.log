@@ -1,0 +1,29 @@
+<project>/.venv/lib/python3.10/site-packages/pydantic/_internal/_generate_schema.py:2422: UnsupportedFieldAttributeWarning: The 'repr' attribute with value False was provided to the `Field()` function, which has no effect in the context it was used. 'repr' is field-specific metadata, and can only be attached to a model field using `Annotated` metadata or by assignment. This may have happened because an `Annotated` type alias using the `type` statement was used, or if the `Field()` function was attached to a single member of a union type.
+  warnings.warn(
+<project>/.venv/lib/python3.10/site-packages/pydantic/_internal/_generate_schema.py:2422: UnsupportedFieldAttributeWarning: The 'frozen' attribute with value True was provided to the `Field()` function, which has no effect in the context it was used. 'frozen' is field-specific metadata, and can only be attached to a model field using `Annotated` metadata or by assignment. This may have happened because an `Annotated` type alias using the `type` statement was used, or if the `Field()` function was attached to a single member of a union type.
+  warnings.warn(
+WARNING:root:Pythia models on HF were updated on 4/3/23! add '-v0' to model name to access the old models.
+Loaded pretrained model pythia-70m into HookedTransformer
+scored step 0
+WARNING:root:Pythia models on HF were updated on 4/3/23! add '-v0' to model name to access the old models.
+Loaded pretrained model pythia-70m into HookedTransformer
+scored step 256
+WARNING:root:Pythia models on HF were updated on 4/3/23! add '-v0' to model name to access the old models.
+Loaded pretrained model pythia-70m into HookedTransformer
+scored step 512
+WARNING:root:Pythia models on HF were updated on 4/3/23! add '-v0' to model name to access the old models.
+huggingface/tokenizers: The current process just got forked, after parallelism has already been used. Disabling parallelism to avoid deadlocks...
+To disable this warning, you can either:
+	- Avoid using `tokenizers` before the fork if possible
+	- Explicitly set the environment variable TOKENIZERS_PARALLELISM=(true | false)
+Loaded pretrained model pythia-70m into HookedTransformer
+scored step 1000
+WARNING:root:Pythia models on HF were updated on 4/3/23! add '-v0' to model name to access the old models.
+Loaded pretrained model pythia-70m into HookedTransformer
+scored step 2000
+WARNING:root:Pythia models on HF were updated on 4/3/23! add '-v0' to model name to access the old models.
+Loaded pretrained model pythia-70m into HookedTransformer
+scored step 5000
+WARNING:root:Pythia models on HF were updated on 4/3/23! add '-v0' to model name to access the old models.
+Loaded pretrained model pythia-70m into HookedTransformer
+scored step 143000
