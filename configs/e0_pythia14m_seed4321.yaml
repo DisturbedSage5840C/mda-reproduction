@@ -1,0 +1,14 @@
+# E0 robustness: same measurement at step 2000 with a different sequence seed.
+model_name: pythia-14m
+steps: [2000]
+seed: 4321
+device: cpu
+prepend_bos: true
+# roadmap 6.1: 100 sequences, 2 repeats, block length 8-20
+n_sequences: 100
+min_len: 8
+max_len: 20
+# random ids, excluding <|endoftext|> (0) and the padded ids above the tokenizer size
+vocab_low: 1
+vocab_high: 50277
+output_dir: results/e0/pythia-14m-seed4321

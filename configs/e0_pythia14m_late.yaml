@@ -1,0 +1,14 @@
+# E0 extension: later public checkpoints, to see which heads stay on top.
+model_name: pythia-14m
+steps: [1000, 2000, 3000, 4000, 5000, 10000, 20000, 50000, 143000]
+seed: 1234
+device: cpu
+prepend_bos: true
+# roadmap 6.1: 100 sequences, 2 repeats, block length 8-20
+n_sequences: 100
+min_len: 8
+max_len: 20
+# random ids, excluding <|endoftext|> (0) and the padded ids above the tokenizer size
+vocab_low: 1
+vocab_high: 50277
+output_dir: results/e0/pythia-14m-late

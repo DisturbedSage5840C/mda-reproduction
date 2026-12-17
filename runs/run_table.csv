@@ -1,0 +1,3 @@
+run_id,commit,config,seed,outcome,wall_seconds
+e0-20261217T115214Z,56c4255c7956d3128a96022eac5fed92ea750669-dirty,configs/e0_pythia14m.yaml,1234,ok,95.7
+e0-20261217T115406Z,56c4255c7956d3128a96022eac5fed92ea750669,configs/e0_pythia14m.yaml,1234,ok,32.8
