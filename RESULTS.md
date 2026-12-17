@@ -137,6 +137,21 @@ roles to different head indices. It does not evaluate held-out loss: the fixed,
 verifiable Pile validation slice required by SPEC E1a is not available locally,
 so no unrelated loss dataset was substituted.
 
+## E1a: PolyPythia 31M public-seed reference band (17 Dec 2026)
+
+The same protocol on the original 31M model and nine seed variants gave:
+
+| Step | Metric | Best-head mean | SD | Min--max | Paper-head best fraction |
+|---|---|---:|---:|---:|---:|
+| 1000 | induction | 0.3984 | 0.1117 | 0.1744--0.5537 | L4H3: 0/10 |
+| 1000 | previous-token | 0.5819 | 0.0891 | 0.3942--0.6993 | L3H0: 1/10 |
+| 2000 | induction | 0.7479 | 0.0295 | 0.6868--0.7869 | L4H3: 0/10 |
+| 2000 | previous-token | 0.8551 | 0.0413 | 0.8103--0.9341 | L3H0: 1/10 |
+
+At step 2000, induction selected six distinct best heads and previous-token
+selected eight. The all-head data are in `results/e1a/pythia-31m/`; held-out
+loss remains unavailable for the same fixed-validation-slice reason as 14M.
+
 ## Commit hashes
 
 The history was rewritten once before publication (author address, local paths and
