@@ -15,6 +15,17 @@ class StepResult:
     overflow: bool  # True: no optimizer step was taken
 
 
+def next_token_loss(model: nn.Module, tokens: torch.Tensor,
+                    autocast_dtype: torch.dtype | None) -> torch.Tensor:
+    """Mean next-token cross-entropy of token records, on the model's device."""
+    device = next(model.parameters()).device
+    tokens = tokens.long().to(device)
+    with torch.autocast(device.type, dtype=autocast_dtype,
+                        enabled=autocast_dtype is not None):
+        logits = model(input_ids=tokens[:, :-1], use_cache=False).logits
+    return functional.cross_entropy(logits.float().flatten(0, 1), tokens[:, 1:].flatten())
+
+
 def accumulate_gradients(model: nn.Module, batch: torch.Tensor, *, loss_scale: float,
                          micro_batch_size: int,
                          autocast_dtype: torch.dtype | None) -> float:
@@ -22,12 +33,7 @@ def accumulate_gradients(model: nn.Module, batch: torch.Tensor, *, loss_scale: f
     device = next(model.parameters()).device
     total = torch.zeros((), device=device)
     for micro in batch.split(micro_batch_size):
-        tokens = micro.long().to(device)
-        with torch.autocast(device.type, dtype=autocast_dtype,
-                            enabled=autocast_dtype is not None):
-            logits = model(input_ids=tokens[:, :-1], use_cache=False).logits
-        loss = functional.cross_entropy(logits.float().flatten(0, 1), tokens[:, 1:].flatten())
-        share = loss * (len(micro) / len(batch))
+        share = next_token_loss(model, micro, autocast_dtype) * (len(micro) / len(batch))
         (share * loss_scale).backward()
         total += share.detach()
     return total.item()
