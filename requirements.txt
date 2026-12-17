@@ -33,3 +33,7 @@ wandb==0.21.1
 matplotlib
 pytest
 pytest-cov
+# E0 notebook
+nbformat
+nbclient
+ipykernel
