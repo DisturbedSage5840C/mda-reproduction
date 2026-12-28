@@ -1,0 +1,83 @@
+{
+  "model": "EleutherAI/pythia-14m",
+  "initial_revision": "56079904bb80b7f36d3b794089f146e7a4d6efae",
+  "slice_sha256": "4a90a3087a9ddf6361d7c09dd6043656fd3ce395c319e3a53b28f92b7c46b1d9",
+  "device": "mps",
+  "precision": "fp32",
+  "torch": "2.14.1",
+  "commit": "0d0cf3eab0639e866366c7026214b770bf9c3376",
+  "steps": [
+    {
+      "step": 1,
+      "own_loss": 11.00670694373548,
+      "public_loss": 11.00670694373548,
+      "loss_difference": 0.0,
+      "max_abs": 0.0,
+      "rms": 0.0,
+      "changed_fraction": 0.0,
+      "relative_to_movement": null,
+      "worst_tensor": "gpt_neox.embed_in.weight",
+      "public_revision": "a5a6c6adfd6e48b43682e231c1c30cc674545f0e"
+    },
+    {
+      "step": 2,
+      "own_loss": 11.005939925089478,
+      "public_loss": 11.006658579222858,
+      "loss_difference": -0.0007186541333794594,
+      "max_abs": 1.9073486328125e-06,
+      "rms": 9.245580882752085e-08,
+      "changed_fraction": 0.014217166231438346,
+      "relative_to_movement": 0.8762262262157401,
+      "worst_tensor": "gpt_neox.embed_in.weight",
+      "public_revision": "090e997cac8cc804b7a34d32d3861457d7120b0c"
+    },
+    {
+      "step": 4,
+      "own_loss": 11.002115728333592,
+      "public_loss": 11.005907453596592,
+      "loss_difference": -0.0037917252629995346,
+      "max_abs": 1.1444091796875e-05,
+      "rms": 1.8288358373103233e-06,
+      "changed_fraction": 0.09880981356456543,
+      "relative_to_movement": 1.731650452622768,
+      "worst_tensor": "gpt_neox.embed_in.weight",
+      "public_revision": "de985e60a7337d37f0eb3bc628d0b16c8202947c"
+    },
+    {
+      "step": 8,
+      "own_loss": 10.985382802784443,
+      "public_loss": 10.986840315163136,
+      "loss_difference": -0.001457512378692627,
+      "max_abs": 6.103515625e-05,
+      "rms": 8.673532446594164e-06,
+      "changed_fraction": 0.25494394539780174,
+      "relative_to_movement": 0.6287287891725675,
+      "worst_tensor": "gpt_neox.embed_in.weight",
+      "public_revision": "fbd7af0e00c2ded2d0812b65b95842a65fdbc9d8"
+    },
+    {
+      "step": 16,
+      "own_loss": 10.917634811252356,
+      "public_loss": 10.920142312534153,
+      "loss_difference": -0.002507501281797886,
+      "max_abs": 0.000244140625,
+      "rms": 2.8116249969848914e-05,
+      "changed_fraction": 0.4906908813600961,
+      "relative_to_movement": 0.4932833817190614,
+      "worst_tensor": "embed_out.weight",
+      "public_revision": "b3819bb4ea5715cf5b9454428aa746cb6f61c953"
+    },
+    {
+      "step": 32,
+      "own_loss": 10.700238117016852,
+      "public_loss": 10.701053714379668,
+      "loss_difference": -0.0008155973628163338,
+      "max_abs": 0.000732421875,
+      "rms": 8.607755388375068e-05,
+      "changed_fraction": 0.7117078455970666,
+      "relative_to_movement": 0.37794467554785266,
+      "worst_tensor": "embed_out.weight",
+      "public_revision": "6eae4186e80772e4f571b94526ea7e7348b5e011"
+    }
+  ]
+}
