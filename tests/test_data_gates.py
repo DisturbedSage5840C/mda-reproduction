@@ -1,4 +1,5 @@
 import hashlib
+import py_compile
 
 import numpy as np
 import pytest
@@ -48,3 +49,15 @@ def test_official_reader_with_unexpected_contents_is_not_loaded(tmp_path):
 
     with pytest.raises(ValueError, match="sha256"):
         load_official(tmp_path / "mmap_dataset.py", sha256="0" * 64)
+
+
+def test_a_cached_bytecode_file_is_never_run_in_place_of_the_checked_source(tmp_path):
+    source = tmp_path / "mmap_dataset.py"
+    source.write_text("ORIGIN = 'planted'\n")
+    py_compile.compile(str(source),
+                       invalidation_mode=py_compile.PycInvalidationMode.UNCHECKED_HASH)
+    source.write_text("ORIGIN = 'reviewed'\n")
+
+    module = load_official(source, sha256=hashlib.sha256(source.read_bytes()).hexdigest())
+
+    assert module.ORIGIN == "reviewed"

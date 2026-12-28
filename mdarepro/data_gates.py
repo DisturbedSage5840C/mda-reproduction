@@ -1,7 +1,6 @@
 """Pre-training data gates: the shard bound and parity with the official reader."""
 
 import hashlib
-import importlib.util
 import json
 import tempfile
 import time
@@ -14,7 +13,6 @@ import yaml
 
 from mdarepro.pile_index import ByteSource, file_source, read_extent, read_records
 from mdarepro.runlog import append_run
-from mdarepro.staging import sha256_of
 
 
 def check_shard_bound(idx: ByteSource, *, n_records: int, record_len: int,
@@ -43,12 +41,13 @@ def check_batches(idx: ByteSource, binary: ByteSource, official, *, steps: list[
 
 def load_official(path: Path, *, sha256: str) -> ModuleType:
     """Import the official reader only if it is byte-for-byte the reviewed file."""
-    actual = sha256_of(Path(path))
+    source = Path(path).read_bytes()  # hash and run these same bytes
+    actual = hashlib.sha256(source).hexdigest()
     if actual != sha256:
         raise ValueError(f"{path}: sha256 {actual}, expected {sha256}")
-    spec = importlib.util.spec_from_file_location("official_mmap_dataset", path)
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
+    module = ModuleType("official_mmap_dataset")
+    module.__file__ = str(path)
+    exec(compile(source, str(path), "exec"), module.__dict__)  # no .pyc lookup
     return module
 
 
