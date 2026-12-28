@@ -1,0 +1,11 @@
+# 50-step run against the public checkpoints of the same step
+# (notes/laptop_closest_reproduction.md, gate 8).
+model: EleutherAI/pythia-14m
+steps: [1, 2, 4, 8, 16, 32]
+device: mps
+batch_size: 1  # larger batches swap on 16 GB
+seed: 1234  # nothing here is random; recorded for the run table
+checkpoint_dir: checkpoints/e1b-14m-mps  # relative to --ssd-root
+slice_record: results/heldout/slice.json
+slice_data: data/heldout/records_7168000_7169023.bin
+output: results/compare/public_comparison.json
