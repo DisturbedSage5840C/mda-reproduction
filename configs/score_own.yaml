@@ -1,0 +1,18 @@
+# Gate A: every saved E1b checkpoint. Probe settings match E1a (seed 1234, BOS).
+reference_model: EleutherAI/pythia-14m
+checkpoint_dir: checkpoints/e1b-14m-mps  # under --ssd-root
+device: mps  # the loss bands were computed on mps in fp32; run after training ends
+seed: 1234
+n_sequences: [100, 1000]  # SPEC sampler; the E1a bands used 1000
+min_len: 8
+max_len: 20
+vocab_low: 1
+vocab_high: 50277
+bos_token_id: 0
+bootstrap_resamples: 10000
+paper_induction: [3, 3]
+paper_prev_token: [2, 2]
+loss_batch_size: 1  # larger batches swap on 16 GB
+slice_record: results/heldout/slice.json
+slice_data: data/heldout/records_7168000_7169023.bin
+output_dir: results/e1b
