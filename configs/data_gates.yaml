@@ -1,0 +1,13 @@
+# Data gates before E1b: the training records fit in the first shard, and our
+# reader returns the same bytes as the official one.
+seed: 1234  # nothing here is random; recorded for the run table
+data_dir: data/pythia-standard  # relative to --ssd-root
+idx_file: document.idx
+shard_file: document-00000-of-00020.bin
+record_len: 2049
+batch_size: 1024
+train_records: 3072000  # steps 0-2999
+steps: [0, 1, 49, 2099, 2999]
+official_reader_commit: a19eecb807ec2c79a39ebf18108816e6ffffc1d5  # EleutherAI/pythia
+official_reader_sha256: 7fff84f6aabaff4c6b8fda302b8874385c39199d7cc45b98a8f470c61d5d8b92
+output: results/gates/data_gates.json
