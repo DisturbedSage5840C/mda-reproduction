@@ -23,7 +23,8 @@ SETTINGS = {
     "autocast": "none", "batch_size": 2, "micro_batch_size": 1, "record_len": 5,
     "learning_rate": 0.01, "min_learning_rate": 0.001, "warmup_steps": 2,
     "total_steps": 20, "beta1": 0.9, "beta2": 0.95, "eps": 1.0e-8, "weight_decay": 0.1,
-    "clip_norm": 1.0, "end_step": 4, "model_every": 1, "early_model_steps": [],
+    "clip_norm": 1.0, "initial_loss_scale": 4096, "loss_scale_window": 1000,
+    "min_loss_scale": 1, "loss_scale_hysteresis": 2, "end_step": 4, "model_every": 1, "early_model_steps": [],
     "full_every": 2, "min_free_gb": 0, "data_dir": "data", "idx_file": "tiny.idx",
     "shard_file": "tiny.bin", "checkpoint_dir": "checkpoints", "log_dir": "logs",
 }

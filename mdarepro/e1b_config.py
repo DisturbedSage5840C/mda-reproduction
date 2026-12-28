@@ -7,7 +7,8 @@ import yaml
 
 PRECISIONS = ("fp16", "none")
 POSITIVE = ("batch_size", "micro_batch_size", "record_len", "end_step", "model_every",
-            "full_every")
+            "full_every", "initial_loss_scale", "loss_scale_window", "min_loss_scale",
+            "loss_scale_hysteresis")
 
 
 @dataclass(frozen=True)
@@ -29,6 +30,10 @@ class E1bConfig:
     eps: float
     weight_decay: float
     clip_norm: float
+    initial_loss_scale: int
+    loss_scale_window: int
+    min_loss_scale: int
+    loss_scale_hysteresis: int
     end_step: int
     model_every: int
     early_model_steps: tuple[int, ...]

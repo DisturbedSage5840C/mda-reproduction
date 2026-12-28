@@ -17,6 +17,11 @@ beta2: 0.95
 eps: 1.0e-8
 weight_decay: 0.1
 clip_norm: 1.0
+# fp16 loss scaling with hysteresis (Q16).
+initial_loss_scale: 4096
+loss_scale_window: 1000
+min_loss_scale: 1
+loss_scale_hysteresis: 2
 end_step: 50
 model_every: 50
 early_model_steps: [1, 2, 4, 8, 16, 32, 64, 128, 256, 512]

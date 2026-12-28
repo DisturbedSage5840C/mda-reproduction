@@ -27,7 +27,7 @@ i = 1..L-1, and the code follows it since commit 42e48f1.
 
 | ID | Question | Recommendation |
 |----|----------|----------------|
-| Q16 | Which loss-scaler rule do we use? The laptop plan says "hysteresis 2". In GPT-NeoX v1.0 with DeeperSpeed `eb7f5cf`, the official 14M setup (`Adam`, ZeRO stage 0) goes through `FP16_Optimizer` in `fused_optimizer.py`, which never reads `hysteresis`: every overflow halves the scale, and it doubles when the number of clean steps since the last overflow is positive and divisible by 1,000. The hysteresis rule is in `loss_scaler.py`, used by the unfused path. The two rules can skip different steps. | Follow the fused path and amend the plan. It rests on the same unconfirmed assumption as the plan: that these are the versions that trained Pythia. |
+| Q16 | Which loss-scaler rule do we use? The laptop plan says "hysteresis 2". In GPT-NeoX v1.0 with DeeperSpeed `eb7f5cf`, the official 14M setup (`Adam`, ZeRO stage 0) goes through `FP16_Optimizer` in `fused_optimizer.py`, which never reads `hysteresis`: every overflow halves the scale, and it doubles when the number of clean steps since the last overflow is positive and divisible by 1,000. The hysteresis rule is in `loss_scaler.py`, used by the unfused path. The two rules can skip different steps. | Resolved 2026-12-28: hysteresis 2, as planned (the `loss_scaler.py` rule). The official fused path ignores hysteresis, so record this as a deviation if those versions trained Pythia. |
 
 ## From the roadmap, section 8
 

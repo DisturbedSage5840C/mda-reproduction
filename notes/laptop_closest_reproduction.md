@@ -102,6 +102,9 @@ versions used to train Pythia is an assumption, not independently confirmed.
 - Dynamic loss scaling: initial scale 2^12, window 1,000, minimum 1,
   hysteresis 2. An overflow skips the whole optimizer step (the moments and the
   schedule do not advance), but the batch is still consumed.
+  Rule (Q16, decided 2026-12-28): `DynamicLossScaler` from DeeperSpeed `eb7f5cf`
+  `loss_scaler.py`, ported in `mdarepro/loss_scaler.py`. The official fused path
+  ignores hysteresis, so the two can skip different steps.
 
 Run MPS with microbatch 1 and accumulate gradients for 1,024 microbatches before
 each optimizer step. Divide each microbatch loss by 1,024 before backward so the
