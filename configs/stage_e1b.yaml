@@ -1,0 +1,13 @@
+# First official training shard and its index, pinned to one dataset revision.
+# Sizes and SHA-256 values are the Hub's LFS records for that revision.
+seed: 1234  # nothing here is random; recorded for the run table
+repo: EleutherAI/pile-standard-pythia-preshuffled
+revision: bac79b6820adb34e451f9a02cc1dc7cd920febf0
+data_dir: data/pythia-standard  # relative to --ssd-root
+files:
+  - name: document.idx
+    size: 1757184042
+    sha256: 1d9fdd760295eb2007a4874440b27c559ca722239fa2814aa8a2ee6724b7852f
+  - name: document-00000-of-00020.bin
+    size: 30000000000
+    sha256: b0c11fb0fb99aa76dbcce9894a8f65423cd6c3da63f175aceec9b8bd157edaf6
