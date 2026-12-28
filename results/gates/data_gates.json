@@ -1,0 +1,18 @@
+{
+  "run_id": "gates-20261228T071247Z",
+  "commit": "0e1505f7ecedcb817aaa15ef59385d7840c28c23",
+  "shard_bound": {
+    "n_records": 3072000,
+    "first_byte": 0,
+    "end_byte": 12589056000,
+    "shard_bytes": 30000000000
+  },
+  "official_reader_commit": "a19eecb807ec2c79a39ebf18108816e6ffffc1d5",
+  "batch_sha256": {
+    "0": "609d939de2c188be528da4fe825c319a6963ef1f5404177b5c068108fc1e3007",
+    "1": "fb4207e6cd80c8f715c5312ac69797806d86d4d251f50cf395d50d4ace2d6ff2",
+    "49": "38624ccb9aa27973aaa398f343ae6f52d4e4e66e13d15d3196fca6e0555ed096",
+    "2099": "c5e4380d297371784175ce32ce4b76d650ccff21cb09b73965263ee534b1be5e",
+    "2999": "ac9a7852e3632028ddc06c400f87d950118f62291794e352d3894dccdd9e04d0"
+  }
+}
