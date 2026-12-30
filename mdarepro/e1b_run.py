@@ -27,7 +27,8 @@ from mdarepro.training import decay_param_groups
 LOG = logging.getLogger(__name__)
 DTYPES = {"fp16": torch.float16, "none": None}
 # Settings a resumed run may change: how far to go, and housekeeping.
-MAY_CHANGE_ON_RESUME = ("end_step", "min_free_gb", "log_dir")
+# (checkpoint_dir too: a branch resumes a copy of a baseline checkpoint.)
+MAY_CHANGE_ON_RESUME = ("end_step", "min_free_gb", "log_dir", "checkpoint_dir")
 
 
 def _check_room(ssd_root: Path, min_free_gb: int) -> None:
