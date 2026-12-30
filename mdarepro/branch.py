@@ -1,5 +1,6 @@
 """Branches of the baseline run, and how far their weights drift from it."""
 
+import json
 import shutil
 from pathlib import Path
 
@@ -37,3 +38,19 @@ def weight_gaps(baseline: Path, branch: Path) -> dict[int, float]:
             (ours[name].float() - theirs[name].float()).abs().max().item()
             for name in ours)
     return dict(sorted(gaps.items()))
+
+
+def _losses(log_dir: Path) -> dict[int, float]:
+    """Training loss by step, over all of a run's logs; a later resume wins."""
+    losses = {}
+    for log in sorted(log_dir.glob("*.jsonl")):  # names start with the run's time
+        for line in log.read_text().splitlines():
+            record = json.loads(line)
+            losses[record["data_step"]] = record["loss"]
+    return losses
+
+
+def loss_gaps(baseline_logs: Path, branch_logs: Path) -> dict[int, float]:
+    """Branch loss minus baseline loss at each step both runs logged."""
+    theirs, ours = _losses(baseline_logs), _losses(branch_logs)
+    return {step: ours[step] - theirs[step] for step in sorted(ours) if step in theirs}

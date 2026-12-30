@@ -15,7 +15,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT), str(ROOT / "scripts")]
 
-from mdarepro.branch import seed_branch, weight_gaps  # noqa: E402
+from mdarepro.branch import loss_gaps, seed_branch, weight_gaps  # noqa: E402
 from mdarepro.e1b_config import load_e1b_config  # noqa: E402
 from mdarepro.e1b_run import run_e1b  # noqa: E402
 from mdarepro.readings import read_machine  # noqa: E402
@@ -42,6 +42,11 @@ def main() -> None:
             measure=lambda: read_machine("mps"))
     for step, gap in weight_gaps(baseline, branch).items():
         logging.info("step %d: largest weight difference from the baseline %.3g", step, gap)
+    base_logs = load_e1b_config(args.baseline).log_dir
+    gaps = loss_gaps(args.ssd_root / base_logs, args.ssd_root / cfg.log_dir)
+    if gaps:
+        logging.info("loss against the baseline over %d steps: largest difference %.3g",
+                     len(gaps), max(map(abs, gaps.values())))
 
 
 if __name__ == "__main__":
