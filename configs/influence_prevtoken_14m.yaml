@@ -1,0 +1,23 @@
+# Previous-token influence over steps 0-1199, at the step-1200 checkpoint.
+reference_model: EleutherAI/pythia-14m
+checkpoint_dir: checkpoints/e1b-14m-mps  # under --ssd-root
+device: mps  # run after training ends
+head_scores: results/e1b/summary.csv  # written by scripts/score_own.py
+head_scores_sequences: 1000
+batch_size_data: 1024
+seq_length: 2048
+ekfac_batch_size: 10  # roadmap and released prev_attn.yaml
+micro_batch_size: 1
+chunk_batches: 100  # progress saved every 1,000 records
+score_chunk: 1000
+seed: 1234
+damping: 1.0e-5
+damping_alpha: 0.1
+mode: qk
+metric: prev_token
+paper_head: [2, 2]
+window_start_step: 0
+window_end_step: 1200
+output_dir: influence/e1b-14m-prevtoken
+probes:  # released config/prev_attn.yaml
+  released: {type: prev_attn, num_samples: 32, seq_len: 64, seed: 12345}

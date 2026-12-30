@@ -100,8 +100,11 @@ def test_scores_are_minus_gradient_dot_preconditioned_probe(tmp_path, mode, prob
     ekfac = fit_ekfac(model, read, fit, tmp_path / "fit")
     p = precondition(ekfac, probe_gradient(model, fit, probe))
 
-    score_samples(model, read, fit, p, tmp_path / "scores", chunk=5)
-    top, bottom = ranked(tmp_path / "scores", k=2)
+    score_samples(model, read, fit, {"a": p, "double": [2 * q for q in p]},
+                  tmp_path / "scores", chunk=5)
+    top, bottom = ranked(tmp_path / "scores" / "a", k=2)
+    doubled, _ = ranked(tmp_path / "scores" / "double", k=2)
+    np.testing.assert_allclose(doubled["score"], 2 * top["score"], rtol=1e-6)
 
     expected = [-sum((g * q).sum().item() for g, q in zip(
         sample_gradients(model, read(i, 1), fit)[0], p, strict=True)) for i in range(12)]
@@ -124,21 +127,21 @@ def test_the_probe_gradient_ignores_earlier_random_draws():
 def test_scoring_skips_the_chunks_already_written(tmp_path):
     model, fit = tiny_model(), plan("qk")
     p = [torch.ones(16, 8)]
-    score_samples(model, read, fit, p, tmp_path, chunk=4)
+    score_samples(model, read, fit, {"a": p}, tmp_path, chunk=4)
     read_again = []
 
-    score_samples(model, lambda s, c: read_again.append(s) or read(s, c), fit, p, tmp_path,
+    score_samples(model, lambda s, c: read_again.append(s) or read(s, c), fit, {"a": p}, tmp_path,
                   chunk=4)
 
     assert read_again == []
 
 
 def test_ranking_refuses_scores_with_a_gap(tmp_path):
-    score_samples(tiny_model(), read, plan("qk"), [torch.ones(16, 8)], tmp_path, chunk=4)
-    sorted(tmp_path.glob("scores_*.npz"))[1].rename(tmp_path / "set-aside")
+    score_samples(tiny_model(), read, plan("qk"), {"a": [torch.ones(16, 8)]}, tmp_path, chunk=4)
+    sorted(tmp_path.glob("a/scores_*.npz"))[1].rename(tmp_path / "set-aside")
 
     with pytest.raises(ValueError, match="missing"):
-        ranked(tmp_path, k=2)
+        ranked(tmp_path / "a", k=2)
 
 
 @pytest.mark.skipif(not torch.backends.mps.is_available(), reason="needs MPS")
@@ -146,8 +149,8 @@ def test_the_whole_path_runs_on_mps(tmp_path):
     model, fit = tiny_model("mps"), plan("qkvo")
     ekfac = fit_ekfac(model, read, fit, tmp_path / "fit")
     p = precondition(ekfac, probe_gradient(model, fit, COPY_PROBE))
-    score_samples(model, read, fit, p, tmp_path / "scores", chunk=6)
+    score_samples(model, read, fit, {"a": p}, tmp_path / "scores", chunk=6)
 
-    top, _ = ranked(tmp_path / "scores", k=3)
+    top, _ = ranked(tmp_path / "scores" / "a", k=3)
 
     assert np.isfinite(top["score"]).all()

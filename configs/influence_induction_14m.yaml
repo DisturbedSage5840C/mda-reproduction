@@ -1,0 +1,26 @@
+# Induction influence over steps 1000-1999, at the step-2000 checkpoint.
+reference_model: EleutherAI/pythia-14m
+checkpoint_dir: checkpoints/e1b-14m-mps  # under --ssd-root
+device: mps  # run after training ends
+head_scores: results/e1b/summary.csv  # written by scripts/score_own.py
+head_scores_sequences: 1000
+batch_size_data: 1024
+seq_length: 2048
+ekfac_batch_size: 10  # roadmap and released prev_attn.yaml
+micro_batch_size: 1
+chunk_batches: 100  # progress saved every 1,000 records
+score_chunk: 1000
+seed: 1234
+damping: 1.0e-5
+damping_alpha: 0.1
+mode: qkvo
+metric: induction
+paper_head: [3, 3]
+window_start_step: 1000
+window_end_step: 2000
+output_dir: influence/e1b-14m-induction
+probes:  # released config/copy_target.yaml, with both matching rules (Q18)
+  current: {type: copy_target_synthetic, num_samples: 200, seq_len: 64, seed: 1234,
+            induction_match: current, match_choice: last}
+  previous: {type: copy_target_synthetic, num_samples: 200, seq_len: 64, seed: 1234,
+             induction_match: previous, match_choice: last}

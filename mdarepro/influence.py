@@ -222,27 +222,36 @@ def sample_gradients(model, tokens: torch.Tensor, plan: FitPlan) -> tuple[list, 
     return grads, loss
 
 
-def score_samples(model, read: Reader, plan: FitPlan, p: list[torch.Tensor],
+def score_samples(model, read: Reader, plan: FitPlan, probes: dict[str, list[torch.Tensor]],
                   out_dir: Path, chunk: int) -> None:
-    """Write -<g, H^-1 v> for every record, one file per `chunk` records."""
-    out_dir = Path(out_dir)
-    out_dir.mkdir(parents=True, exist_ok=True)
+    """Write -<g, H^-1 v> for every record, one file per `chunk` records and probe.
+
+    `probes` maps a name to its preconditioned vector. One backward pass serves all of them.
+    """
+    folders = {name: Path(out_dir) / name for name in probes}
+    for folder in folders.values():
+        folder.mkdir(parents=True, exist_ok=True)
     end = plan.first_record + plan.n_records
     for start in range(plan.first_record, end, chunk):
         count = min(chunk, end - start)
-        path = out_dir / f"scores_{start:010d}_{count}.npz"
-        if path.exists():
+        file_name = f"scores_{start:010d}_{count}.npz"
+        if all((folder / file_name).exists() for folder in folders.values()):
             continue
         records = read(start, count)
-        scores, losses = np.empty(count), np.empty(count)
+        scores = {name: np.empty(count) for name in probes}
+        losses = np.empty(count)
         for i in range(count):
             grads, losses[i] = sample_gradients(model, records[i:i + 1], plan)
-            scores[i] = -sum((g * q).sum() for g, q in zip(grads, p, strict=True)).item()
-        if not np.isfinite(scores).all():
-            raise FloatingPointError(f"non-finite influence score at records {start}+")
-        partial = out_dir / f"partial_{start:010d}.npz"
-        np.savez(partial, index=np.arange(start, start + count), score=scores, loss=losses)
-        partial.replace(path)
+            for name, p in probes.items():
+                scores[name][i] = -sum(
+                    (g * q).sum() for g, q in zip(grads, p, strict=True)).item()
+        for name, folder in folders.items():
+            if not np.isfinite(scores[name]).all():
+                raise FloatingPointError(f"non-finite influence score at records {start}+")
+            partial = folder / f"partial_{start:010d}.npz"
+            np.savez(partial, index=np.arange(start, start + count), score=scores[name],
+                     loss=losses)
+            partial.replace(folder / file_name)
 
 
 def ranked(out_dir: Path, k: int) -> tuple[dict, dict]:
