@@ -46,7 +46,8 @@ class StepRecord:
 def run_steps(model: nn.Module, optimizer: torch.optim.Optimizer, progress: Progress,
               scaler: LossScaler, *, end_step: int, schedule: LrSchedule,
               settings: StepSettings, batch_at: Callable[[int], torch.Tensor],
-              on_step: Callable[[StepRecord, Progress], None]
+              on_step: Callable[[StepRecord, Progress], None],
+              keep_at: Callable[[int], torch.Tensor | None] = lambda _step: None
               ) -> tuple[Progress, LossScaler]:
     """Train from `progress.data_step` until `end_step` batches have been consumed."""
     for data_step in range(progress.data_step, end_step):
@@ -55,7 +56,8 @@ def run_steps(model: nn.Module, optimizer: torch.optim.Optimizer, progress: Prog
         result = train_step(model, optimizer, batch_at(data_step), lr=lr,
                             loss_scale=scaler.scale, clip_norm=settings.clip_norm,
                             micro_batch_size=settings.micro_batch_size,
-                            autocast_dtype=settings.autocast_dtype)
+                            autocast_dtype=settings.autocast_dtype,
+                            keep=keep_at(data_step))
         seconds = time.perf_counter() - started
         used_scale = scaler.scale
         scaler = scaler.updated(result.overflow)

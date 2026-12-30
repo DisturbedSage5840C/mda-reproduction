@@ -18,6 +18,7 @@ from mdarepro.e1b_config import E1bConfig, load_e1b_config
 from mdarepro.e1b_loop import (LossScaler, StepRecord, StepSettings, run_steps,
                                save_due)
 from mdarepro.e1b_plan import SavePlan, batch_at
+from mdarepro.intervention import Deletion
 from mdarepro.lr_schedule import LrSchedule
 from mdarepro.pile_index import file_source
 from mdarepro.resume import Progress, load_resume
@@ -60,7 +61,7 @@ def _step_of(path: Path) -> int:
 
 
 def _resume(saved: Path | None, cfg: E1bConfig, model: nn.Module,
-            optimizer: torch.optim.Optimizer) -> Progress:
+            optimizer: torch.optim.Optimizer, deletion: Deletion | None) -> Progress:
     """Load `saved` into the model and optimizer, or start from nothing."""
     if saved is None:
         return Progress(0, 0, {})
@@ -70,9 +71,22 @@ def _resume(saved: Path | None, cfg: E1bConfig, model: nn.Module,
                      and metadata["config"].get(name) != value)
     if changed:
         raise ValueError(f"{saved} was made with a different {', '.join(changed)}")
+    _check_intervention(saved, cfg, metadata.get("intervention"), progress, deletion)
     if progress.data_step >= cfg.end_step:
         raise ValueError(f"{saved} is already at step {progress.data_step}")
     return progress
+
+
+def _check_intervention(saved: Path, cfg: E1bConfig, made_with: str | None,
+                        progress: Progress, deletion: Deletion | None) -> None:
+    """A run keeps its intervention; a baseline may start one if it is not too late."""
+    wanted = None if deletion is None else deletion.digest
+    if made_with == wanted:
+        return
+    trained = progress.data_step * cfg.batch_size
+    if made_with is None and deletion.dropped[0] >= trained:
+        return
+    raise ValueError(f"{saved}: intervention is {made_with}, the run asks for {wanted}")
 
 
 def _set_aside(run_dir: Path, after: int, run_id: str) -> None:
@@ -85,7 +99,7 @@ def _set_aside(run_dir: Path, after: int, run_id: str) -> None:
 def _train(cfg: E1bConfig, model: nn.Module, optimizer: torch.optim.Optimizer,
            progress: Progress, scaler: LossScaler, *, batch: Callable[[int], torch.Tensor],
            log_path: Path, metadata: dict, measure: Callable[[], dict],
-           run_dir: Path) -> None:
+           run_dir: Path, deletion: Deletion | None) -> None:
     plan = SavePlan(cfg.model_every, cfg.early_model_steps, cfg.full_every)
 
     def on_step(record: StepRecord, after: Progress) -> None:
@@ -102,13 +116,14 @@ def _train(cfg: E1bConfig, model: nn.Module, optimizer: torch.optim.Optimizer,
                                   cfg.warmup_steps, cfg.total_steps),
               settings=StepSettings(cfg.clip_norm, cfg.micro_batch_size,
                                     DTYPES[cfg.autocast]),
-              batch_at=batch, on_step=on_step)
+              batch_at=batch, on_step=on_step,
+              keep_at=lambda step: deletion and deletion.keep(step, cfg.batch_size))
 
 
 def run_e1b(config_path: Path, *, ssd_root: Path, root: Path, commit: str,
             load_model: Callable[[E1bConfig], nn.Module],
             scaler_from: Callable[[dict], LossScaler],
-            measure: Callable[[], dict]) -> None:
+            measure: Callable[[], dict], deletion: Deletion | None = None) -> None:
     """Run the config to its end step, resuming from the newest full checkpoint."""
     cfg = load_e1b_config(config_path)
     ssd_root = Path(ssd_root)
@@ -118,19 +133,21 @@ def run_e1b(config_path: Path, *, ssd_root: Path, root: Path, commit: str,
     model, optimizer = _build(cfg, load_model)
     run_dir = ssd_root / cfg.checkpoint_dir
     saved = max(run_dir.glob("full/step*.pt"), key=_step_of, default=None)
-    progress = _resume(saved, cfg, model, optimizer)
+    progress = _resume(saved, cfg, model, optimizer, deletion)
     scaler = scaler_from(progress.scaler)  # everything above this writes nothing
 
     run_id = f"e1b-{datetime.now(timezone.utc):%Y%m%dT%H%M%S%fZ}"
     _set_aside(run_dir, progress.data_step if saved else -1, run_id)
     log_dir = ssd_root / cfg.log_dir
     log_dir.mkdir(parents=True, exist_ok=True)
+    # Only a run with an intervention records one, so baseline files stay as they were.
+    changes = {} if deletion is None else {"intervention": deletion.digest}
     outcome, started = "failed", time.monotonic()
     try:
         _train(cfg, model, optimizer, progress, scaler, batch=batch, run_dir=run_dir,
-               log_path=log_dir / f"{run_id}.jsonl", measure=measure,
+               deletion=deletion, log_path=log_dir / f"{run_id}.jsonl", measure=measure,
                metadata={"config": asdict(cfg), "commit": commit,
-                         "torch": str(torch.__version__), "run_id": run_id})
+                         "torch": str(torch.__version__), "run_id": run_id, **changes})
         outcome = "ok"
     except KeyboardInterrupt:
         outcome = "interrupted"
@@ -138,4 +155,5 @@ def run_e1b(config_path: Path, *, ssd_root: Path, root: Path, commit: str,
     finally:
         append_run(Path(root) / "runs" / "run_table.csv", run_id=run_id, commit=commit,
                    config=f"configs/{Path(config_path).name}", seed=cfg.seed,
-                   outcome=outcome, wall_seconds=round(time.monotonic() - started, 1))
+                   outcome=outcome if deletion is None
+                   else f"{outcome}, deletion {deletion.digest}", wall_seconds=round(time.monotonic() - started, 1))

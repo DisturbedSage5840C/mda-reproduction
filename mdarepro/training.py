@@ -16,24 +16,35 @@ class StepResult:
 
 
 def next_token_loss(model: nn.Module, tokens: torch.Tensor,
-                    autocast_dtype: torch.dtype | None) -> torch.Tensor:
-    """Mean next-token cross-entropy of token records, on the model's device."""
+                    autocast_dtype: torch.dtype | None,
+                    keep: torch.Tensor | None = None) -> torch.Tensor:
+    """Mean next-token cross-entropy of token records, on the model's device.
+
+    `keep` weights each record's loss; the mean is still over all records.
+    """
     device = next(model.parameters()).device
     tokens = tokens.long().to(device)
     with torch.autocast(device.type, dtype=autocast_dtype,
                         enabled=autocast_dtype is not None):
         logits = model(input_ids=tokens[:, :-1], use_cache=False).logits
-    return functional.cross_entropy(logits.float().flatten(0, 1), tokens[:, 1:].flatten())
+    logits, targets = logits.float().flatten(0, 1), tokens[:, 1:].flatten()
+    if keep is None:
+        return functional.cross_entropy(logits, targets)
+    losses = functional.cross_entropy(logits, targets, reduction="none")
+    return (losses.view(len(tokens), -1).mean(1) * keep.to(device)).mean()
 
 
 def accumulate_gradients(model: nn.Module, batch: torch.Tensor, *, loss_scale: float,
-                         micro_batch_size: int,
-                         autocast_dtype: torch.dtype | None) -> float:
+                         micro_batch_size: int, autocast_dtype: torch.dtype | None,
+                         keep: torch.Tensor | None = None) -> float:
     """Backpropagate the scaled mean next-token loss of `batch`, a microbatch at a time."""
     device = next(model.parameters()).device
     total = torch.zeros((), device=device)
-    for micro in batch.split(micro_batch_size):
-        share = next_token_loss(model, micro, autocast_dtype) * (len(micro) / len(batch))
+    weights = None if keep is None else keep.split(micro_batch_size)
+    for i, micro in enumerate(batch.split(micro_batch_size)):
+        loss = next_token_loss(model, micro, autocast_dtype,
+                               None if weights is None else weights[i])
+        share = loss * (len(micro) / len(batch))
         (share * loss_scale).backward()
         total += share.detach()
     return total.item()
@@ -41,12 +52,13 @@ def accumulate_gradients(model: nn.Module, batch: torch.Tensor, *, loss_scale: f
 
 def train_step(model: nn.Module, optimizer: torch.optim.Optimizer, batch: torch.Tensor,
                *, lr: float, loss_scale: float, clip_norm: float, micro_batch_size: int,
-               autocast_dtype: torch.dtype | None = None) -> StepResult:
+               autocast_dtype: torch.dtype | None = None,
+               keep: torch.Tensor | None = None) -> StepResult:
     """One global-batch step. A non-finite gradient skips the whole optimizer step."""
     optimizer.zero_grad(set_to_none=True)
     loss = accumulate_gradients(model, batch, loss_scale=loss_scale,
                                 micro_batch_size=micro_batch_size,
-                                autocast_dtype=autocast_dtype)
+                                autocast_dtype=autocast_dtype, keep=keep)
     for param in model.parameters():
         if param.grad is not None:
             param.grad.div_(loss_scale)

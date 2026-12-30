@@ -52,14 +52,15 @@ class Interrupted(FixedScaler):
         return Interrupted(self.at - 1)
 
 
-def launch(root: Path, ssd: Path, *, scaler=None, scaler_from=None, **changes) -> None:
+def launch(root: Path, ssd: Path, *, scaler=None, scaler_from=None, deletion=None,
+           **changes) -> None:
     config = root / "configs" / "e1b_test.yaml"
     config.parent.mkdir(parents=True, exist_ok=True)
     config.write_text(yaml.safe_dump({**SETTINGS, **changes}))
     run_e1b(config, ssd_root=ssd, root=root, commit="abc",
             load_model=lambda _cfg: tiny_model(),
             scaler_from=scaler_from or (lambda _state: scaler or FixedScaler()),
-            measure=lambda: {"thermal_state": 0})
+            measure=lambda: {"thermal_state": 0}, deletion=deletion)
 
 
 def rows(root: Path) -> list[dict]:
