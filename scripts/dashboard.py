@@ -6,6 +6,7 @@ then open http://127.0.0.1:8765
 """
 
 import argparse
+import json
 import shutil
 import subprocess
 import sys
@@ -33,7 +34,29 @@ def _free(path: Path) -> str:
         return "NOT REACHABLE (is it plugged in?)"
 
 
-def _rows(ssd_root: Path, end_step: int) -> list[tuple[str, str]]:
+def _comparison() -> str:
+    result = ROOT / "results/compare/public_comparison_step1000.json"
+    try:
+        row = json.loads(result.read_text())["steps"][0]
+    except (OSError, ValueError):
+        running = _output("pgrep", "-f", "compare_public_step1000")
+        return "running" if running else "not running, no result"
+    return f"done: our loss {row['own_loss']:.4f}, public {row['public_loss']:.4f}"
+
+
+def _noop(log: Path) -> str:
+    try:
+        steps = parse_steps(log.read_text().splitlines())
+    except OSError:
+        steps = []
+    if not steps:
+        return "not started"
+    end = yaml.safe_load((ROOT / "configs/e1b_noop.yaml").read_text())["end_step"]
+    state = "running" if _output("pgrep", "-f", "scripts/branch_e1b.py") else "stopped"
+    return f"{state}: step {steps[-1].step} of {end}, loss {steps[-1].loss:.4f}"
+
+
+def _rows(ssd_root: Path, noop_log: Path, end_step: int) -> list[tuple[str, str]]:
     saves = [int(p.stem.removeprefix("step"))
              for p in (ssd_root / "checkpoints/e1b-14m-mps/full").glob("step*.pt")]
     scored = (ROOT / "results/e1b/summary.csv").exists()
@@ -46,7 +69,9 @@ def _rows(ssd_root: Path, end_step: int) -> list[tuple[str, str]]:
          else "plugged in"),
         ("Gate A scoring", "results written" if scored
          else f"waiting for step {end_step}"),
-        ("Later stages", "not started (no-op, influence, deletion, insertion)"),
+        ("Step 1000 comparison", _comparison()),
+        ("No-op check", _noop(noop_log)),
+        ("Later stages", "not started (influence, deletion, insertion)"),
     ]
 
 
@@ -64,7 +89,7 @@ class Handler(BaseHTTPRequestHandler):
         steps = parse_steps(lines)
         running = bool(_output("pgrep", "-f", "scripts/run_e1b.py"))
         status = summarise(steps, end_step=self.end_step, running=running, now=now)
-        page = render(status, steps, rows=_rows(self.ssd_root, self.end_step), now=now)
+        page = render(status, steps, rows=_rows(self.ssd_root, self.log.with_name("e1b_noop.log"), self.end_step), now=now)
         body = page.encode()
         self.send_response(200)
         self.send_header("Content-Type", "text/html; charset=utf-8")
