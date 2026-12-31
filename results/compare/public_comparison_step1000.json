@@ -1,0 +1,23 @@
+{
+  "model": "EleutherAI/pythia-14m",
+  "initial_revision": "56079904bb80b7f36d3b794089f146e7a4d6efae",
+  "slice_sha256": "4a90a3087a9ddf6361d7c09dd6043656fd3ce395c319e3a53b28f92b7c46b1d9",
+  "device": "cpu",
+  "precision": "fp32",
+  "torch": "2.14.1",
+  "commit": "086bf481e6584274ca6f4b7cb036bbe251189971",
+  "steps": [
+    {
+      "step": 1000,
+      "own_loss": 5.359044344513677,
+      "public_loss": 5.173226089798845,
+      "loss_difference": 0.1858182547148317,
+      "max_abs": 0.45703125,
+      "rms": 0.09449803095755006,
+      "changed_fraction": 0.9972230025749745,
+      "relative_to_movement": 1.7166980247962302,
+      "worst_tensor": "embed_out.weight",
+      "public_revision": "5b020995bfc7aee2931b0f35bd70cf7ee8b1db62"
+    }
+  ]
+}
