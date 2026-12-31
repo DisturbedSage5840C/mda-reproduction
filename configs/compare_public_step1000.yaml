@@ -1,0 +1,11 @@
+# Step 1,000 of the long run against the public checkpoint of the same step.
+# On the CPU so that it does not compete with training for the GPU.
+model: EleutherAI/pythia-14m
+steps: [1000]
+device: cpu
+batch_size: 1
+seed: 1234  # nothing here is random; recorded for the run table
+checkpoint_dir: checkpoints/e1b-14m-mps  # relative to --ssd-root
+slice_record: results/heldout/slice.json
+slice_data: data/heldout/records_7168000_7169023.bin
+output: results/compare/public_comparison_step1000.json
