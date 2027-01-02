@@ -219,3 +219,7 @@ is found. The cause is not known yet.
 The history was rewritten once before publication (author address, local paths and
 document wording), which changed every commit hash. The hashes above and in
 `runs/run_table.csv` are the new ones; `runs/hash_map.csv` maps old to new.
+
+### Cause found for the A1 failure (2 Jan 2027)
+
+The fp16 loss scale was applied to a group 32 times larger than in the official run (DISCREPANCIES.md D10). The gradient check is in `results/e1b/gradient_check.json`. The numbers above are from that run. A corrected run starts again from step 0.

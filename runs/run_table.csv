@@ -30,3 +30,6 @@ compare-20261231T091300Z,7eb37a1fa4c88761a5524bf3ea0c6ebd6c65171a,configs/compar
 e1b-20261228T110141403211Z,e238fcfb687e275b8d80335f5862606b4b97db0b,configs/e1b_train.yaml,1234,failed,353551.9
 e1b-20270101T140159588849Z,181b061e42e463c1f5f5f44598f27b876885f82e,configs/e1b_train.yaml,1234,ok,99025.5
 ownscores-20270102T182308Z,09c285a14c7c5460cef71b38e54f7769acd34ba4,configs/score_own.yaml,1234,ok,2914.3
+gradient-check-20270102-235540,aa1a9004fcbeb08c2c26e1fdcd730df39a921540,configs/check_gradients.yaml,1234,ok,25.0
+gradient-check-20270102-235626,8388ceee7ce57ebb81dde9db65f422fcf6e28c1d,configs/check_gradients.yaml,1234,ok,20.0
+gradient-check-20270102-235919,8388ceee7ce57ebb81dde9db65f422fcf6e28c1d-dirty,configs/check_gradients.yaml,1234,ok,23.8

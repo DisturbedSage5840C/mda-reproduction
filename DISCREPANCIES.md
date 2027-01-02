@@ -41,3 +41,10 @@ Both config/base.yaml and config/copy_target.yaml set `induction_match: "current
 
 ### D7 (new): paper-internal oddities: status OPEN, ask author
 (a) 14M induction EK-FAC window starts at 1000, all others at 0, which does not match the App. C window definition. (b) 160M induction top-K 100,000 is 12.2% of 819,200 samples, above the "<=10%" claim; masking uses 80,000. (c) 160M previous-token masking count 10,000 (1.4%) is unexplained.
+
+### D10 (new): our first retrain scaled the fp16 loss 32 times too small: status TESTED (tests/test_loss_scale_records.py, results/e1b/gradient_check.json)
+The official 14M run averages the loss over 32 records on each GPU and applies the loss scale to that average (`train_micro_batch_size_per_gpu: 32`; `cross_entropy` in GPT-NeoX `megatron/model/gpt2_model.py` divides by the micro-batch token count). Our first retrain applied the same scale to the mean over all 1,024 records, so each record's backward pass was 32 times smaller. On MPS in fp16 the gradients then lost small values: against CPU fp32 they differed by 0.9% at step 0, 8% at step 128, 61% at step 256 and 72% at step 1000. With the official scaling (`scaled_loss_records: 32`) the differences are 0.03%, 0.05%, 0.11% and 2.1%.
+The first run's checkpoints and logs are kept (`e1b-14m-mps`). The corrected run starts from step 0 (`e1b-14m-mps-v2`). Whether this explains all of the Gate A1 failure is not known until the corrected run reaches the same steps.
+
+### D11 (new): first retrain, Gate A: status CLOSED (measured), superseded by the rerun
+A1 failed: loss 5.359 at step 1000 (band 5.068 to 5.197) and 4.233 at step 2000 (band 4.031 to 4.172). A2 passed with the BOS token and failed one of four values without it (induction at step 1000, 0.059 against 0.062 to 0.072), so the result depends on that choice (A5). No interventions were run on this model.

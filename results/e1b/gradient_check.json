@@ -1,0 +1,182 @@
+{
+  "records": 4,
+  "commit": "8388ceee7ce57ebb81dde9db65f422fcf6e28c1d-dirty",
+  "steps": {
+    "0": {
+      "cpu-fp32": {
+        "loss": 11.010599136352539,
+        "relative_difference": 0.0,
+        "cosine": 0.9999999999997276,
+        "worst_parameter": "gpt_neox.embed_in.weight",
+        "worst_relative_difference": 0.0
+      },
+      "mps-fp32": {
+        "loss": 11.010599136352539,
+        "relative_difference": 1.584406865322973e-06,
+        "cosine": 0.9999999999985174,
+        "worst_parameter": "gpt_neox.layers.0.mlp.dense_h_to_4h.weight",
+        "worst_relative_difference": 2.8608063998512946e-06
+      },
+      "mps-fp16-scale4096": {
+        "loss": 11.010601997375488,
+        "relative_difference": 0.009301164587700882,
+        "cosine": 0.9999580558211307,
+        "worst_parameter": "gpt_neox.final_layer_norm.weight",
+        "worst_relative_difference": 0.22801065592056524
+      },
+      "mps-fp16-scale131072": {
+        "loss": 11.010601997375488,
+        "relative_difference": 0.0002823451048180314,
+        "cosine": 0.9999999603649419,
+        "worst_parameter": "gpt_neox.layers.0.mlp.dense_h_to_4h.weight",
+        "worst_relative_difference": 0.0005533028849193154
+      },
+      "mps-fp16-scale16384": {
+        "loss": 11.010601997375488,
+        "relative_difference": 0.0006482308474107723,
+        "cosine": 0.9999997924222341,
+        "worst_parameter": "gpt_neox.final_layer_norm.weight",
+        "worst_relative_difference": 0.004892476930839006
+      },
+      "mps-fp16-scale1048576": {
+        "loss": 11.010601997375488,
+        "relative_difference": 0.00028177284893401115,
+        "cosine": 0.9999999606221315,
+        "worst_parameter": "gpt_neox.layers.0.mlp.dense_h_to_4h.weight",
+        "worst_relative_difference": 0.0005497042749013179
+      }
+    },
+    "128": {
+      "cpu-fp32": {
+        "loss": 9.55154037475586,
+        "relative_difference": 0.0,
+        "cosine": 0.999999999999972,
+        "worst_parameter": "gpt_neox.embed_in.weight",
+        "worst_relative_difference": 0.0
+      },
+      "mps-fp32": {
+        "loss": 9.55154037475586,
+        "relative_difference": 1.533090506271059e-06,
+        "cosine": 0.9999999999987915,
+        "worst_parameter": "gpt_neox.layers.5.input_layernorm.weight",
+        "worst_relative_difference": 7.800645148462076e-06
+      },
+      "mps-fp16-scale4096": {
+        "loss": 9.551526069641113,
+        "relative_difference": 0.07938239058885872,
+        "cosine": 0.996859770500962,
+        "worst_parameter": "gpt_neox.layers.1.input_layernorm.weight",
+        "worst_relative_difference": 0.4702262556682955
+      },
+      "mps-fp16-scale131072": {
+        "loss": 9.551526069641113,
+        "relative_difference": 0.00045687889170928104,
+        "cosine": 0.9999998959133528,
+        "worst_parameter": "gpt_neox.layers.3.input_layernorm.bias",
+        "worst_relative_difference": 0.001694232216320604
+      },
+      "mps-fp16-scale16384": {
+        "loss": 9.551526069641113,
+        "relative_difference": 0.003435877111326225,
+        "cosine": 0.999994101386157,
+        "worst_parameter": "gpt_neox.layers.0.input_layernorm.bias",
+        "worst_relative_difference": 0.020899542411646082
+      },
+      "mps-fp16-scale1048576": {
+        "loss": 9.551526069641113,
+        "relative_difference": 0.00045432183348646213,
+        "cosine": 0.999999897108524,
+        "worst_parameter": "gpt_neox.layers.3.input_layernorm.weight",
+        "worst_relative_difference": 0.0017035550090812506
+      }
+    },
+    "256": {
+      "cpu-fp32": {
+        "loss": 7.892368316650391,
+        "relative_difference": 0.0,
+        "cosine": 0.9999999999999334,
+        "worst_parameter": "gpt_neox.embed_in.weight",
+        "worst_relative_difference": 0.0
+      },
+      "mps-fp32": {
+        "loss": 7.892367839813232,
+        "relative_difference": 2.1201010854754386e-06,
+        "cosine": 0.9999999999977198,
+        "worst_parameter": "gpt_neox.layers.5.attention.dense.bias",
+        "worst_relative_difference": 5.645569212649446e-06
+      },
+      "mps-fp16-scale4096": {
+        "loss": 7.892358779907227,
+        "relative_difference": 0.605464279056375,
+        "cosine": 0.7968056742241556,
+        "worst_parameter": "gpt_neox.layers.2.attention.dense.bias",
+        "worst_relative_difference": 1.1041379767095465
+      },
+      "mps-fp16-scale131072": {
+        "loss": 7.892358779907227,
+        "relative_difference": 0.0010910364259923754,
+        "cosine": 0.999999407400948,
+        "worst_parameter": "gpt_neox.layers.0.post_attention_layernorm.weight",
+        "worst_relative_difference": 0.00198103011773631
+      },
+      "mps-fp16-scale16384": {
+        "loss": 7.892358779907227,
+        "relative_difference": 0.007396109282378991,
+        "cosine": 0.999975096252828,
+        "worst_parameter": "gpt_neox.layers.4.post_attention_layernorm.bias",
+        "worst_relative_difference": 0.01491428914389926
+      },
+      "mps-fp16-scale1048576": {
+        "loss": 7.892358779907227,
+        "relative_difference": 0.0010923922400386487,
+        "cosine": 0.9999994060397217,
+        "worst_parameter": "gpt_neox.layers.0.post_attention_layernorm.weight",
+        "worst_relative_difference": 0.0019245651124280114
+      }
+    },
+    "1000": {
+      "cpu-fp32": {
+        "loss": 5.454111576080322,
+        "relative_difference": 0.0,
+        "cosine": 1.0000000000005729,
+        "worst_parameter": "gpt_neox.embed_in.weight",
+        "worst_relative_difference": 0.0
+      },
+      "mps-fp32": {
+        "loss": 5.454124927520752,
+        "relative_difference": 0.0002686521809933189,
+        "cosine": 0.9999999647355249,
+        "worst_parameter": "gpt_neox.final_layer_norm.bias",
+        "worst_relative_difference": 0.0005891881269251548
+      },
+      "mps-fp16-scale4096": {
+        "loss": 5.455042362213135,
+        "relative_difference": 0.7152593323827083,
+        "cosine": 0.6992347844215745,
+        "worst_parameter": "gpt_neox.final_layer_norm.bias",
+        "worst_relative_difference": 4.135187373654664
+      },
+      "mps-fp16-scale131072": {
+        "loss": 5.455042362213135,
+        "relative_difference": 0.02109497631351371,
+        "cosine": 0.9998041815750821,
+        "worst_parameter": "gpt_neox.final_layer_norm.bias",
+        "worst_relative_difference": 0.0323286190491318
+      },
+      "mps-fp16-scale16384": {
+        "loss": 5.455042362213135,
+        "relative_difference": 0.14550203652247187,
+        "cosine": 0.993126460757204,
+        "worst_parameter": "gpt_neox.final_layer_norm.bias",
+        "worst_relative_difference": 0.5583006705994932
+      },
+      "mps-fp16-scale1048576": {
+        "loss": 5.455042362213135,
+        "relative_difference": 0.016924749614389313,
+        "cosine": 0.9998580363123203,
+        "worst_parameter": "gpt_neox.embed_in.weight",
+        "worst_relative_difference": 0.029253962715134807
+      }
+    }
+  }
+}
