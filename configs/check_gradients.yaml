@@ -4,10 +4,13 @@ steps: [0, 128, 256, 1000]  # 0 is the public step 0 model the run started from
 reference_model: EleutherAI/pythia-14m
 seed: 1234  # the batch is fixed (held-out records); no sampling
 records: 4
+batch_size: 1024  # training's global batch; one record weighs 1 / 1024
 slice_data: data/heldout/records_7168000_7169023.bin
 record_len: 2049
 ways:
-  - {name: cpu-fp32, device: cpu, autocast: null}
-  - {name: mps-fp32, device: mps, autocast: null}
-  - {name: mps-fp16, device: mps, autocast: fp16}
+  - {name: cpu-fp32, device: cpu, autocast: null, loss_scale: 1}
+  - {name: mps-fp32, device: mps, autocast: null, loss_scale: 1}
+  - {name: mps-fp16-scale4096, device: mps, autocast: fp16, loss_scale: 4096}  # training's start
+  - {name: mps-fp16-scale16384, device: mps, autocast: fp16, loss_scale: 16384}
+  - {name: mps-fp16-scale1048576, device: mps, autocast: fp16, loss_scale: 1048576}
 output: results/e1b/gradient_check.json

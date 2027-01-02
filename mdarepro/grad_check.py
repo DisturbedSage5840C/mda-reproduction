@@ -3,20 +3,25 @@
 import torch
 from torch import nn
 
-from mdarepro.training import next_token_loss
+from mdarepro.training import accumulate_gradients
 
 
 def loss_and_gradients(model: nn.Module, tokens: torch.Tensor,
-                       autocast_dtype: torch.dtype | None
-                       ) -> tuple[float, dict[str, torch.Tensor]]:
-    """Loss and per-parameter gradient of one batch, returned on the CPU."""
+                       autocast_dtype: torch.dtype | None, *, loss_scale: float,
+                       batch_size: int) -> tuple[float, dict[str, torch.Tensor]]:
+    """Loss and gradient of some records, scaled as they are inside a training step.
+
+    Training backpropagates one record at a time, each weighted 1 / `batch_size`
+    and multiplied by the loss scale. The gradient is returned unscaled, on the CPU.
+    """
     model.zero_grad(set_to_none=True)
-    loss = next_token_loss(model, tokens, autocast_dtype)
-    loss.backward()
-    grads = {name: p.grad.detach().cpu().double()
+    scale = loss_scale * len(tokens) / batch_size
+    loss = accumulate_gradients(model, tokens, loss_scale=scale, micro_batch_size=1,
+                                autocast_dtype=autocast_dtype)
+    grads = {name: p.grad.detach().cpu().double() / scale
              for name, p in model.named_parameters() if p.grad is not None}
     model.zero_grad(set_to_none=True)
-    return loss.item(), grads
+    return loss, grads
 
 
 def _relative(reference: torch.Tensor, other: torch.Tensor) -> float:

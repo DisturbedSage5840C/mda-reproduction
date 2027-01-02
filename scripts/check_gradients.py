@@ -35,7 +35,9 @@ def check_step(cfg: dict, ssd_root: Path, step: int, batch: torch.Tensor) -> dic
     results, reference = {}, None
     for way in cfg["ways"]:
         dtype = torch.float16 if way["autocast"] == "fp16" else None
-        loss, grads = loss_and_gradients(model.to(way["device"]), batch, dtype)
+        loss, grads = loss_and_gradients(
+            model.to(way["device"]), batch, dtype, loss_scale=way["loss_scale"],
+            batch_size=cfg["batch_size"])
         reference = reference or grads
         results[way["name"]] = {"loss": loss, **compare_gradients(reference, grads)}
         logging.info("step %d %s: loss %.4f, gradient differs by %.4f (worst %s %.4f)",
