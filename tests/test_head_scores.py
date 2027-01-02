@@ -1,3 +1,4 @@
+import pytest
 import torch
 from transformer_lens import HookedTransformer, HookedTransformerConfig
 
@@ -31,3 +32,11 @@ def test_every_sequence_counts_equally_regardless_of_its_length():
     expected = sum(n * p[0].prev_token for n, p in parts) / sum(n for n, _ in parts)
 
     assert abs(whole[0].prev_token - expected) < 1e-6
+
+
+@pytest.mark.skipif(not torch.backends.mps.is_available(), reason="needs an Apple GPU")
+def test_scores_a_model_on_the_apple_gpu():
+    """MPS has no float64, so the scores must leave the GPU before they are widened."""
+    rows = score_heads(tiny_model().to("mps"), batches())
+
+    assert len(rows) == 8

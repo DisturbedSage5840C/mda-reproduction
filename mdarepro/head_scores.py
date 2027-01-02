@@ -38,8 +38,8 @@ def score_head_sequences(model, batches):
         for layer, name in enumerate(names):
             pattern = cache[name]  # [batch, head, dest, source]
             batch_scores[0, :, layer] = induction_scores(
-                pattern, batch.base_len, batch.offset).double().cpu()
-            batch_scores[1, :, layer] = previous_token_scores(pattern).double().cpu()
+                pattern, batch.base_len, batch.offset).cpu().double()
+            batch_scores[1, :, layer] = previous_token_scores(pattern).cpu().double()
         scores.append(batch_scores)
     if not scores:
         raise ValueError("no sequences to score")
