@@ -1,6 +1,6 @@
 # Induction influence over steps 1000-1999, at the step-2000 checkpoint.
 reference_model: EleutherAI/pythia-14m
-checkpoint_dir: checkpoints/e1b-14m-mps  # under --ssd-root
+checkpoint_dir: checkpoints/e1b-14m-mps-v2  # under --ssd-root
 device: mps  # run after training ends
 head_scores: results/e1b/summary.csv  # written by scripts/score_own.py
 head_scores_sequences: 1000

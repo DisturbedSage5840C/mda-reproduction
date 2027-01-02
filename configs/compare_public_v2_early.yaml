@@ -1,0 +1,11 @@
+# Early check of the corrected run: its loss at steps 128 and 256 against the public checkpoints.
+# On the CPU so that it does not compete with training for the GPU.
+model: EleutherAI/pythia-14m
+steps: [128, 256]
+device: cpu
+batch_size: 1
+seed: 1234  # nothing here is random; recorded for the run table
+checkpoint_dir: checkpoints/e1b-14m-mps-v2  # relative to --ssd-root
+slice_record: results/heldout/slice.json
+slice_data: data/heldout/records_7168000_7169023.bin
+output: results/compare-v2/public_comparison_steps128_256.json

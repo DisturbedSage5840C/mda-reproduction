@@ -24,7 +24,7 @@ SETTINGS = {
     "learning_rate": 0.01, "min_learning_rate": 0.001, "warmup_steps": 2,
     "total_steps": 20, "beta1": 0.9, "beta2": 0.95, "eps": 1.0e-8, "weight_decay": 0.1,
     "clip_norm": 1.0, "initial_loss_scale": 4096, "loss_scale_window": 1000,
-    "min_loss_scale": 1, "loss_scale_hysteresis": 2, "end_step": 4, "model_every": 1, "early_model_steps": [],
+    "min_loss_scale": 1, "scaled_loss_records": 2, "loss_scale_hysteresis": 2, "end_step": 4, "model_every": 1, "early_model_steps": [],
     "full_every": 2, "min_free_gb": 0, "data_dir": "data", "idx_file": "tiny.idx",
     "shard_file": "tiny.bin", "checkpoint_dir": "checkpoints", "log_dir": "logs",
 }
@@ -181,7 +181,7 @@ def test_the_two_committed_configs_follow_the_laptop_plan() -> None:
             "learning_rate": 0.001, "min_learning_rate": 0.0001, "warmup_steps": 1430,
             "total_steps": 143000, "beta1": 0.9, "beta2": 0.95, "eps": 1e-8,
             "weight_decay": 0.1, "clip_norm": 1.0, "autocast": "fp16", "device": "mps",
-            "model_revision": "step0", "model_every": 50, "full_every": 25,
+            "model_revision": "step0", "scaled_loss_records": 32, "model_every": 50, "full_every": 25,
             "early_model_steps": (1, 2, 4, 8, 16, 32, 64, 128, 256, 512)}
     assert plan.items() <= asdict(train).items()
 

@@ -48,7 +48,8 @@ def main() -> None:
         schedule=e1b_run.LrSchedule(cfg.learning_rate, cfg.min_learning_rate,
                                     cfg.warmup_steps, cfg.total_steps),
         settings=e1b_run.StepSettings(cfg.clip_norm, cfg.micro_batch_size,
-                                      e1b_run.DTYPES[cfg.autocast]),
+                                      e1b_run.DTYPES[cfg.autocast],
+                                      cfg.scaled_loss_records),
         batch_at=e1b_run._batch_reader(cfg, args.ssd_root),
         on_step=lambda record, _: redone.update({record.data_step: record.loss}))
     differences = {step: loss - original[step] for step, loss in redone.items()}

@@ -51,7 +51,7 @@ def _lines(path: Path) -> list[str]:
 
 def _saved_comparisons() -> set[int]:
     saved = set()
-    for path in (ROOT / "results/compare").glob("*.json"):
+    for path in (ROOT / "results/compare-v2").glob("*.json"):
         try:
             saved |= {row["step"] for row in json.loads(path.read_text())["steps"]}
         except (OSError, ValueError, KeyError):
@@ -62,7 +62,7 @@ def _saved_comparisons() -> set[int]:
 def _stages(log: Path, ssd_root: Path, training_done: bool, now: datetime) -> list[Stage]:
     commands = _output("pgrep", "-fl", r"scripts/.*\.py")
     noop = yaml.safe_load((ROOT / "configs/e1b_noop.yaml").read_text())
-    saved_models = len(list((ssd_root / "checkpoints/e1b-14m-mps/model").glob("step*")))
+    saved_models = len(list((ssd_root / "checkpoints/e1b-14m-mps-v2/model").glob("step*")))
     try:
         with (ROOT / "runs/run_table.csv").open(newline="") as handle:
             run_rows = list(csv.DictReader(handle))
@@ -73,7 +73,7 @@ def _stages(log: Path, ssd_root: Path, training_done: bool, now: datetime) -> li
               "running" if "scripts/run_e1b.py" in commands else "stopped", ""),
         scoring_stage(_lines(log.with_name("score_own.log")), total=saved_models,
                       running="score_own.py" in commands,
-                      written=(ROOT / "results/e1b/summary.csv").exists(), now=now),
+                      written=(ROOT / "results/e1b-v2/summary.csv").exists(), now=now),
         comparison_stage(_saved_comparisons(), wanted=COMPARED_STEPS,
                          running="compare_public.py" in commands),
         noop_stage(parse_steps(_lines(log.with_name("e1b_noop.log"))), start=NOOP_FROM,
@@ -88,7 +88,7 @@ def _stages(log: Path, ssd_root: Path, training_done: bool, now: datetime) -> li
 
 def _rows(ssd_root: Path) -> list[tuple[str, str]]:
     saves = [int(p.stem.removeprefix("step"))
-             for p in (ssd_root / "checkpoints/e1b-14m-mps/full").glob("step*.pt")]
+             for p in (ssd_root / "checkpoints/e1b-14m-mps-v2/full").glob("step*.pt")]
     return [
         ("Newest training save", f"step {max(saves)}" if saves else "none found"),
         ("Internal disk free", _free(Path.home())),

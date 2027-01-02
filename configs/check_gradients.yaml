@@ -11,6 +11,7 @@ ways:
   - {name: cpu-fp32, device: cpu, autocast: null, loss_scale: 1}
   - {name: mps-fp32, device: mps, autocast: null, loss_scale: 1}
   - {name: mps-fp16-scale4096, device: mps, autocast: fp16, loss_scale: 4096}  # training's start
+  - {name: mps-fp16-scale131072, device: mps, autocast: fp16, loss_scale: 131072}  # 4096 x 1024/32
   - {name: mps-fp16-scale16384, device: mps, autocast: fp16, loss_scale: 16384}
   - {name: mps-fp16-scale1048576, device: mps, autocast: fp16, loss_scale: 1048576}
 output: results/e1b/gradient_check.json

@@ -53,15 +53,23 @@ def accumulate_gradients(model: nn.Module, batch: torch.Tensor, *, loss_scale: f
 def train_step(model: nn.Module, optimizer: torch.optim.Optimizer, batch: torch.Tensor,
                *, lr: float, loss_scale: float, clip_norm: float, micro_batch_size: int,
                autocast_dtype: torch.dtype | None = None,
-               keep: torch.Tensor | None = None) -> StepResult:
-    """One global-batch step. A non-finite gradient skips the whole optimizer step."""
+               keep: torch.Tensor | None = None,
+               scaled_loss_records: int | None = None) -> StepResult:
+    """One global-batch step. A non-finite gradient skips the whole optimizer step.
+
+    The official run applies the loss scale to each device's mean over
+    `scaled_loss_records` records, not to the global-batch mean. fp16 rounding
+    depends on this; the update in exact arithmetic does not.
+    """
+    devices = len(batch) / (scaled_loss_records or len(batch))
+    backward_scale = loss_scale * devices
     optimizer.zero_grad(set_to_none=True)
-    loss = accumulate_gradients(model, batch, loss_scale=loss_scale,
+    loss = accumulate_gradients(model, batch, loss_scale=backward_scale,
                                 micro_batch_size=micro_batch_size,
                                 autocast_dtype=autocast_dtype, keep=keep)
     for param in model.parameters():
         if param.grad is not None:
-            param.grad.div_(loss_scale)
+            param.grad.div_(backward_scale)
     grad_norm = nn.utils.clip_grad_norm_(model.parameters(), clip_norm).item()
     overflow = not math.isfinite(grad_norm)
     if not overflow:

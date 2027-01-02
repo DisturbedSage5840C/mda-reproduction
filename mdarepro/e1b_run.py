@@ -115,7 +115,7 @@ def _train(cfg: E1bConfig, model: nn.Module, optimizer: torch.optim.Optimizer,
               schedule=LrSchedule(cfg.learning_rate, cfg.min_learning_rate,
                                   cfg.warmup_steps, cfg.total_steps),
               settings=StepSettings(cfg.clip_norm, cfg.micro_batch_size,
-                                    DTYPES[cfg.autocast]),
+                                    DTYPES[cfg.autocast], cfg.scaled_loss_records),
               batch_at=batch, on_step=on_step,
               keep_at=lambda step: deletion and deletion.keep(step, cfg.batch_size))
 

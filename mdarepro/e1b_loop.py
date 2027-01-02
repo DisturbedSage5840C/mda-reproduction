@@ -29,6 +29,7 @@ class StepSettings:
     clip_norm: float
     micro_batch_size: int
     autocast_dtype: torch.dtype | None
+    scaled_loss_records: int | None = None
 
 
 @dataclass(frozen=True)
@@ -57,6 +58,7 @@ def run_steps(model: nn.Module, optimizer: torch.optim.Optimizer, progress: Prog
                             loss_scale=scaler.scale, clip_norm=settings.clip_norm,
                             micro_batch_size=settings.micro_batch_size,
                             autocast_dtype=settings.autocast_dtype,
+                            scaled_loss_records=settings.scaled_loss_records,
                             keep=keep_at(data_step))
         seconds = time.perf_counter() - started
         used_scale = scaler.scale
