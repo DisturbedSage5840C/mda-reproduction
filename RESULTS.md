@@ -197,6 +197,23 @@ the upper edge of the band.
 
 Only 14M has been scored; the 31M, 70M and 160M loss bands are still missing.
 
+## E1b: our retrain to step 2,100, Gate A so far (2 Jan 2027)
+
+Source: `results/e1b/summary.csv` and `losses.csv` (1,000 sequences), bands from E1a.
+
+| Check | Result |
+|---|---|
+| A1 loss | **FAIL.** Step 1000: 5.359, band 5.068 to 5.197. Step 2000: 4.233, band 4.031 to 4.172. |
+| A2 head scores, with BOS | Pass at 1000 (induction 0.064, previous-token 0.271) and 2000 (0.649, 0.745). |
+| A3 timing | Pass. Best induction head t_10 = 1300, t_40 = 1500, with and without BOS. |
+| A4 no-op branch | Not run. |
+| A5 without BOS | A2 flips: induction at 1000 is 0.059, band 0.062 to 0.072. Both reported. |
+
+Best heads at the end: induction layer 3 head 1, previous-token layer 2 head 2.
+
+**Gate A: FAIL on A1.** As `SPEC.md` says, no interventions start until the cause
+is found. The cause is not known yet.
+
 ## Commit hashes
 
 The history was rewritten once before publication (author address, local paths and
