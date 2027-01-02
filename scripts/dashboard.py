@@ -6,6 +6,7 @@ then open http://127.0.0.1:8765
 """
 
 import argparse
+import csv
 import json
 import shutil
 import subprocess
@@ -21,6 +22,13 @@ sys.path.insert(0, str(ROOT))
 import yaml  # noqa: E402
 
 from mdarepro.dashboard import parse_steps, render, summarise  # noqa: E402
+from mdarepro.stages import (Stage, comparison_stage, influence_stage,  # noqa: E402
+                             noop_stage, retrain_stage, scoring_stage)
+
+COMPARED_STEPS = (128, 256, 512, 1000, 2000)
+NOOP_FROM = 800  # the step the no-op branch resumes from (SPEC E1b)
+INFLUENCE_CONFIGS = ("configs/influence_induction_14m.yaml",
+                     "configs/influence_prevtoken_14m.yaml")
 
 
 def _output(*command: str) -> str:
@@ -34,44 +42,60 @@ def _free(path: Path) -> str:
         return "NOT REACHABLE (is it plugged in?)"
 
 
-def _comparison() -> str:
-    result = ROOT / "results/compare/public_comparison_step1000.json"
+def _lines(path: Path) -> list[str]:
     try:
-        row = json.loads(result.read_text())["steps"][0]
-    except (OSError, ValueError):
-        running = _output("pgrep", "-f", "compare_public_step1000")
-        return "running" if running else "not running, no result"
-    return f"done: our loss {row['own_loss']:.4f}, public {row['public_loss']:.4f}"
-
-
-def _noop(log: Path) -> str:
-    try:
-        steps = parse_steps(log.read_text().splitlines())
+        return path.read_text().splitlines()
     except OSError:
-        steps = []
-    if not steps:
-        return "not started"
-    end = yaml.safe_load((ROOT / "configs/e1b_noop.yaml").read_text())["end_step"]
-    state = "running" if _output("pgrep", "-f", "scripts/branch_e1b.py") else "stopped"
-    return f"{state}: step {steps[-1].step} of {end}, loss {steps[-1].loss:.4f}"
+        return []
 
 
-def _rows(ssd_root: Path, noop_log: Path, end_step: int) -> list[tuple[str, str]]:
+def _saved_comparisons() -> set[int]:
+    saved = set()
+    for path in (ROOT / "results/compare").glob("*.json"):
+        try:
+            saved |= {row["step"] for row in json.loads(path.read_text())["steps"]}
+        except (OSError, ValueError, KeyError):
+            continue  # half-written or not a comparison: not counted as saved
+    return saved
+
+
+def _stages(log: Path, ssd_root: Path, training_done: bool, now: datetime) -> list[Stage]:
+    commands = _output("pgrep", "-fl", r"scripts/.*\.py")
+    noop = yaml.safe_load((ROOT / "configs/e1b_noop.yaml").read_text())
+    saved_models = len(list((ssd_root / "checkpoints/e1b-14m-mps/model").glob("step*")))
+    try:
+        with (ROOT / "runs/run_table.csv").open(newline="") as handle:
+            run_rows = list(csv.DictReader(handle))
+    except OSError:
+        run_rows = []
+    return [
+        Stage("Training to step 2,100", "done" if training_done else
+              "running" if "scripts/run_e1b.py" in commands else "stopped", ""),
+        scoring_stage(_lines(log.with_name("score_own.log")), total=saved_models,
+                      running="score_own.py" in commands,
+                      written=(ROOT / "results/e1b/summary.csv").exists(), now=now),
+        comparison_stage(_saved_comparisons(), wanted=COMPARED_STEPS,
+                         running="compare_public.py" in commands),
+        noop_stage(parse_steps(_lines(log.with_name("e1b_noop.log"))), start=NOOP_FROM,
+                   end=noop["end_step"], running="e1b_noop.yaml" in commands, now=now),
+        influence_stage(run_rows, INFLUENCE_CONFIGS,
+                        running="score_influence.py" in commands),
+        retrain_stage("Deletion test", commands, "delet"),
+        retrain_stage("Insertion test", commands, "insert"),
+        Stage("Write-up", "not started", "at the end"),
+    ]
+
+
+def _rows(ssd_root: Path) -> list[tuple[str, str]]:
     saves = [int(p.stem.removeprefix("step"))
              for p in (ssd_root / "checkpoints/e1b-14m-mps/full").glob("step*.pt")]
-    scored = (ROOT / "results/e1b/summary.csv").exists()
     return [
-        ("Newest resumable save", f"step {max(saves)}" if saves else "none found"),
+        ("Newest training save", f"step {max(saves)}" if saves else "none found"),
         ("Internal disk free", _free(Path.home())),
         ("SSD free", _free(ssd_root)),
         ("Swap", _output("sysctl", "-n", "vm.swapusage") or "-"),
         ("Power", "on battery: PLUG IN" if "Battery Power" in _output("pmset", "-g", "ps")
          else "plugged in"),
-        ("Gate A scoring", "results written" if scored
-         else f"waiting for step {end_step}"),
-        ("Step 1000 comparison", _comparison()),
-        ("No-op check", _noop(noop_log)),
-        ("Later stages", "not started (influence, deletion, insertion)"),
     ]
 
 
@@ -81,15 +105,12 @@ class Handler(BaseHTTPRequestHandler):
         super().__init__(*args, **kwargs)
 
     def do_GET(self):  # noqa: N802
-        try:
-            lines = self.log.read_text().splitlines()
-        except OSError:
-            lines = []
         now = datetime.now()
-        steps = parse_steps(lines)
+        steps = parse_steps(_lines(self.log))
         running = bool(_output("pgrep", "-f", "scripts/run_e1b.py"))
         status = summarise(steps, end_step=self.end_step, running=running, now=now)
-        page = render(status, steps, rows=_rows(self.ssd_root, self.log.with_name("e1b_noop.log"), self.end_step), now=now)
+        stages = _stages(self.log, self.ssd_root, status.state == "finished", now)
+        page = render(status, steps, rows=_rows(self.ssd_root), now=now, stages=stages)
         body = page.encode()
         self.send_response(200)
         self.send_header("Content-Type", "text/html; charset=utf-8")

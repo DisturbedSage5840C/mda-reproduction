@@ -75,8 +75,30 @@ def _loss_chart(steps: list[Step]) -> str:
             f"<p>Loss {high:.2f} to {low:.2f}, steps {first} to {last}</p>")
 
 
+def _headline(status: Status, stages: list) -> str:
+    running = [s.name for s in stages if s.state == "running"]
+    if running:
+        return running[0]
+    if status.state == "running":
+        return "Training"
+    return "Nothing running"
+
+
+def _stage_section(stages: list) -> str:
+    if not stages:
+        return ""
+    now_running = "".join(
+        f'<h2 class="running">Now: {escape(s.name)}</h2><p>{escape(s.detail)}</p>'
+        + (f'<progress value="{s.done}" max="{s.total}"></progress>' if s.total else "")
+        for s in stages if s.state == "running") or '<h2 class="stopped">Nothing is running</h2>'
+    body = "".join(
+        f"<tr><th>{i}. {escape(s.name)}</th><td>{escape(s.state)}</td>"
+        f"<td>{escape(s.detail)}</td></tr>" for i, s in enumerate(stages, 1))
+    return f"{now_running}<h3>All stages</h3><table>{body}</table>"
+
+
 def render(status: Status, steps: list[Step], *, rows: list[tuple[str, str]],
-           now: datetime) -> str:
+           now: datetime, stages: list = ()) -> str:
     percent = 100 * status.step / status.end_step
     if status.seconds_left is None or status.state != "running":
         finish = "unknown while not running"
@@ -84,16 +106,17 @@ def render(status: Status, steps: list[Step], *, rows: list[tuple[str, str]],
         done_at = now + timedelta(seconds=status.seconds_left)
         finish = (f"{done_at:%a %d %b, %H:%M} "
                   f"({status.seconds_left / 86400:.1f} days of running left)")
-    facts = [("Loss", "-" if status.loss is None else f"{status.loss:.4f}"),
-             ("Expected finish", finish),
-             ("Last step logged", f"{status.last_seen:%d %b %H:%M}"
-              if status.last_seen else "-"), *rows]
+    training = [("Loss", "-" if status.loss is None else f"{status.loss:.4f}"),
+                ("Expected finish", finish),
+                ("Last step logged", f"{status.last_seen:%d %b %H:%M}"
+                 if status.last_seen else "-")]
+    facts = [*(() if stages and status.state == "finished" else training), *rows]
     table = "".join(f"<tr><th>{escape(k)}</th><td>{escape(v)}</td></tr>" for k, v in facts)
     return f"""<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta http-equiv="refresh" content="{REFRESH_SECONDS}">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{percent:.1f}% - reproduction</title>
+<title>{escape(_headline(status, stages))} - reproduction</title>
 <style>
 :root {{ color-scheme: light dark; }}
 body {{ font: 16px system-ui; max-width: 640px; margin: 32px auto; padding: 0 16px; }}
@@ -103,8 +126,8 @@ th {{ text-align: left; padding: 4px 24px 4px 0; vertical-align: top; }}
 </style></head><body>
 <h1>Pythia-14M reproduction</h1>
 <h2 class="{status.state}">Training {status.state.upper()}</h2>
+{_stage_section(stages)}<p>Training: step {status.step} of {status.end_step} ({percent:.1f}%)</p>
 <progress value="{status.step}" max="{status.end_step}"></progress>
-<p>Step {status.step} of {status.end_step} ({percent:.1f}%)</p>
 <table>{table}</table>
 {_loss_chart(steps)}
 <p>Updated {now:%H:%M:%S}; refreshes every {REFRESH_SECONDS} s.</p>
