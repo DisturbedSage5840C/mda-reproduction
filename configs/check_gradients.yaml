@@ -1,0 +1,13 @@
+# Gate A1 diagnosis: one gradient computed three ways. The first way is the reference.
+checkpoint_dir: checkpoints/e1b-14m-mps  # under --ssd-root
+steps: [0, 128, 256, 1000]  # 0 is the public step 0 model the run started from
+reference_model: EleutherAI/pythia-14m
+seed: 1234  # the batch is fixed (held-out records); no sampling
+records: 4
+slice_data: data/heldout/records_7168000_7169023.bin
+record_len: 2049
+ways:
+  - {name: cpu-fp32, device: cpu, autocast: null}
+  - {name: mps-fp32, device: mps, autocast: null}
+  - {name: mps-fp16, device: mps, autocast: fp16}
+output: results/e1b/gradient_check.json
